@@ -459,12 +459,20 @@ function sim(x,y){const a=norm(x),b=norm(y);if(!a||!b)return 0;const r=1-lev(a,b
 const monthDays=m=>{const[y,mo]=m.split('-').map(Number),n=new Date(y,mo,0).getDate();return Array.from({length:n},(_,i)=>m+'-'+pad(i+1))};
 
 let db=null,dl=null,pend=null;
-const S={edit:false,P:{},D:{},I:{},C:{indiretos:[],limite:3},ok:{P:0,D:0,I:0,C:0},page:'painel',tab:'grid',month:today.slice(0,7)};
+const S={edit:false,E:{},P:{},D:{},I:{},C:{indiretos:[],limite:3},ok:{P:0,D:0,I:0,C:0},page:'painel',tab:'grid',month:today.slice(0,7)};
 
 const PART=['da','de','do','dos','das','e'];
 const nm=s=>String(s||'').toLowerCase().split(/\s+/).filter(Boolean).map((w,i)=>i&&PART.includes(w)?w:w[0].toUpperCase()+w.slice(1)).join(' ');
 const fn=s=>{s=String(s||'').toLowerCase().replace(/\s+/g,' ').trim();return s?s[0].toUpperCase()+s.slice(1):''};
-const people=()=>Object.values(S.P).sort((a,b)=>(a.ordem??999)-(b.ordem??999)||a.nome.localeCompare(b.nome));
+// responsável automático: vem da equipe em que a pessoa está no efetivo da semana (encarregado; se não houver, mestre / encarregado geral)
+function efWeek(){const ks=Object.keys(S.E||{}).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)).sort();return S.E[ks.filter(k=>k<=today).pop()||ks[0]]}
+function respAuto(){const w=efWeek(),m={};if(!w)return m;const fo=w.fora||{};
+ for(const e of w.equipes||[]){const rs=(e.resp||[]).filter(r=>r&&r[0]),F=r=>norm(r[1]||'');
+  const enc=rs.filter(r=>/ENCARREG/.test(F(r))&&!/GERAL/.test(F(r))),top=rs.filter(r=>/MESTRE|ENCARREGADO GERAL|SUPERVIS/.test(F(r)));
+  for(const g of e.grupos||[])for(const l of g.linhas||[]){if(!l.pid||fo[l.pid])continue;const me=norm((S.P[l.pid]||{}).nome||'');
+   const pick=[...enc,...top,...rs].find(r=>norm(r[0])!==me);if(pick)m[l.pid]={n:nm(pick[0]),eq:e.nome}}}
+ return m}
+const people=()=>{const ra=respAuto();return Object.values(S.P).map(p=>ra[p.id]?{...p,enc:ra[p.id].n,encAuto:ra[p.id].eq}:p).sort((a,b)=>(a.ordem??999)-(b.ordem??999)||a.nome.localeCompare(b.nome))};
 const cat=p=>(S.C.indiretos||[]).includes(p.funcao)?'I':'D';
 const AREA={D:'Direta',I:'Indireta'};
 const SITC=['FE','AT','AF','AB','FO'];
@@ -611,7 +619,7 @@ function renderAlerts(){const a=[];
 function renderPeople(){const q=norm($('q').value),f=$('pf').value;
  const ps=people().filter(p=>(!q||norm(p.nome).includes(q))&&(!f||(f==='D'||f==='I'?cat(p)===f&&!p.dem:f==='semresp'?!p.enc&&!p.dem:f==='aviso'?sitNow(p):f==='desl'?p.dem||p.oculto:1)));
  $('ppl').innerHTML=ps.map(p=>`<div class="row"><div class="grow"><b>${esc(p.nm)}</b>${sitTag(p)}<br><small>${AREA[cat(p)]} · ${esc(p.fn||'Sem cargo')}${p.chapa?' · chapa '+esc(p.chapa):''}${(p.pis||[]).length?'':' · ainda sem ponto'}${p.dem?' · desligado em '+br(p.dem)+'/'+p.dem.slice(0,4):''}${p.oculto?' · excluído da lista':''}</small></div>
- <input class="inp" list="respl" placeholder="Responsável" aria-label="Responsável de ${esc(p.nm)}" data-resp="${esc(p.id)}" value="${esc(p.enc||'')}">
+ ${p.encAuto?`<span class="inp" style="display:inline-flex;flex-direction:column;justify-content:center;background:#F0F5CD;border-color:#d9e3a0;line-height:1.2" title="Vem do efetivo da semana">${esc(p.enc)}<small style="color:#5b6b1f">pelo efetivo · ${esc(nm(p.encAuto))}</small></span>`:`<input class="inp" list="respl" placeholder="Responsável" aria-label="Responsável de ${esc(p.nm)}" data-resp="${esc(p.id)}" value="${esc(p.enc||'')}">`}
  <button class="btn ghost" data-av="${esc(p.id)}">Situação</button><button class="btn ghost" data-edit="${esc(p.id)}">Editar</button></div>`).join('')||'<p class="note">Ninguém encontrado.</p>';
  const ig=Object.entries(S.I);$('ign').innerHTML=ig.map(([k,v])=>`<div class="row"><div class="grow"><b>${esc(v.nome)}</b><br><small>PIS ${esc(k)}</small></div><button class="btn ghost" data-unign="${esc(k)}">Perguntar de novo</button></div>`).join('')||'<p class="note">Ninguém.</p>'}
 function renderSit(){const m=missing();
@@ -830,6 +838,7 @@ route();
  const tm=setTimeout(()=>{if(!(S.ok.P&&S.ok.D))say('Os dados estão demorando para chegar. Verifique a conexão.')},10000);
  const sub=(col,key,fn)=>db.collection(col).onSnapshot(s=>{fn(s);if(!s.metadata.fromCache)S.ok[key]=1;if(S.ok.P&&S.ok.D){clearTimeout(tm);if($('status').textContent.startsWith('Os dados'))say('')}if(!dlg.open)render();else header()},e=>say('Erro ao ler os dados: '+(e.message||e.code)));
  sub('pessoas','P',s=>{S.P={};for(const d of s.docs){const x=d.data();S.P[d.id]={...x,id:d.id,nm:nm(x.nome),fn:fn(x.funcao)}}});
+ sub('efetivo','E',s=>{S.E={};for(const d of s.docs)S.E[d.id]=d.data()});
  sub('dias','D',s=>{S.D={};for(const d of s.docs)S.D[d.id]=d.data()});
  sub('ignorados','I',s=>{S.I={};for(const d of s.docs)S.I[d.id]=d.data()});
  sub('config','C',s=>{const g=s.docs.find(d=>d.id==='geral');S.C={indiretos:[],limite:3,...(g?g.data():{})}});

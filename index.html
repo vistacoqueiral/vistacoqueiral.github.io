@@ -338,7 +338,7 @@ nav a[aria-current=page],nav a[aria-current=page]:hover{background:var(--lime);c
 
  <section id="v-lanc" class="hidden">
   <div id="noacc" class="card hidden"><h2>Só para quem lança o ponto</h2><p class="note">Esta parte é para quem tem acesso de edição. Você pode ver tudo no Painel.</p>
-   <form id="login" class="hidden" style="display:grid;gap:10px;max-width:380px"><input class="inp" id="lem" type="email" placeholder="E-mail" autocomplete="username" required><input class="inp" id="lpw" type="password" placeholder="Senha" autocomplete="current-password" required><button class="btn green" type="submit">Entrar</button><p class="note" id="lmsg"></p></form></div>
+   <form id="login" class="hidden" style="display:grid;gap:10px;max-width:380px"><input class="inp" id="lem" type="email" placeholder="E-mail" autocomplete="username" required><input class="inp" id="lpw" type="password" placeholder="Senha" autocomplete="current-password" required minlength="6"><input class="inp hidden" id="lpw2" type="password" placeholder="Repita a senha" autocomplete="new-password" minlength="6"><button class="btn green" type="submit" id="lbtn">Entrar</button><p class="note" id="lmsg"></p><p class="note" style="margin:0"><a href="#" id="lmode" class="hidden">Primeiro acesso</a><a href="#" id="lforgot" style="color:#00512A;font-weight:600">Esqueci a senha</a></p></form></div>
   <div id="lanc">
    <div class="drop" id="drop">
     <div><h2 style="margin:0;font-size:22px">Ponto do dia</h2><p class="note" style="margin:2px 0 0">Envie o PDF do Relatório de Ponto (DIMEP). Pode ser o do dia ou o do mês inteiro. Também dá para arrastar o arquivo aqui.</p></div>
@@ -385,6 +385,8 @@ nav a[aria-current=page],nav a[aria-current=page]:hover{background:var(--lime);c
     <div class="bar" id="jor"></div>
     <div class="bar"><label style="display:grid;gap:4px;font-size:14px;color:var(--mut)">vale a partir de (vazio = todos os dias)<input class="inp" type="date" id="jdesde" style="width:200px"></label></div>
     <div class="acts"><button class="btn green" id="jsave">Salvar jornada</button></div><div class="list" id="jorl"></div>
+    <div id="eds" class="hidden" style="margin-bottom:16px"><h3 class="sec">Quem pode lançar</h3><p class="note">Só você (administrador) vê esta parte. Cadastre o e-mail da pessoa com uma senha provisória e passe para ela. No primeiro login ela é obrigada a criar a própria senha.</p>
+     <form id="edf" style="display:flex;gap:8px;flex-wrap:wrap;max-width:640px"><input class="inp" id="ede" type="email" placeholder="e-mail da pessoa" required autocomplete="off" style="flex:2;min-width:200px"><input class="inp" id="edp" type="text" placeholder="senha provisória" required minlength="6" autocomplete="off" style="flex:1;min-width:150px"><button class="btn green" type="submit" id="edb">Cadastrar</button></form><div class="list" id="edl" style="margin-top:10px"></div><p class="note" id="edm"></p></div>
     <div id="bk" class="hidden"><h3 class="sec">Cópia dos dados</h3><p class="note">Baixe uma cópia de tudo (pessoas, dias, feriados, situação) ou carregue uma cópia de volta.</p>
     <div class="acts"><button class="btn ghost" id="bexp">Baixar cópia (.json)</button><button class="btn ghost" id="bimp">Carregar cópia (.json)</button><input type="file" id="bfile" accept=".json,application/json" hidden><button class="btn ghost hidden" id="out">Sair da conta</button></div></div>
     <h3 class="sec">Aviso de quem sumiu do ponto</h3>
@@ -410,7 +412,16 @@ window.SITE=true;
  const db={collection:c=>({onSnapshot:f=>{(subs[c]??=[]).push(f);if(cache)setTimeout(()=>emit(c));return()=>{}}}),
   doc:p=>({set:d=>put(p,d),update:async d=>{const cur=cache[p];if(!cur)fail('não existe');await put(p,{...cur,...d})},
    delete:async()=>{const{error}=await SB.from('docs').delete().eq('path',p);if(error)fail(error);delete cache[p];emit(p.split('/')[0])}})};
- const user={canEdit:async()=>!!(await SB.auth.getSession()).data.session};
+ SB.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){window.__recovery=true;if(window.SITE_ONRECOVERY)window.SITE_ONRECOVERY()}});
+ const user={canEdit:async()=>{const ses=(await SB.auth.getSession()).data.session;window.SITE_ME=ses?.user?.email||null;window.SITE_ACC=null;if(!ses)return false;const{data,error}=await SB.rpc('meu_acesso');if(error)return false;window.SITE_ACC=data;return data?.editor===true}};
+ const back=location.origin+location.pathname;
+ window.SITE_ALLOWED=async email=>{const{data,error}=await SB.rpc('pode_cadastrar',{e:email});if(error)throw error;return data===true};
+ window.SITE_SIGNUP=async(email,password)=>{const{data,error}=await SB.auth.signUp({email,password,options:{emailRedirectTo:back}});if(error)throw error;if(data.user&&data.user.identities&&data.user.identities.length===0)throw{message:'already registered'};return data.session?'in':'mail'};
+ window.SITE_RESET=async email=>{const{error}=await SB.auth.resetPasswordForEmail(email,{redirectTo:back});if(error)throw error};
+ window.SITE_NEWPW=async password=>{const{error}=await SB.auth.updateUser({password});if(error)throw error;await SB.rpc('senha_trocada')};
+ const fn=async body=>{const{data,error}=await SB.functions.invoke('usuarios',{body});if(error){let m=error.message;try{const j=await error.context.json();m=j.erro||m}catch{}throw new Error(m)}return data};
+ window.SITE_EDITORES={list:async()=>{const{data,error}=await SB.from('editores').select('email,admin,trocar_senha').order('email');if(error)throw error;return data},
+  save:(email,senha)=>fn({acao:'cadastrar',email,senha}),remove:email=>fn({acao:'remover',email})};
  const dl={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return{status:'saved'}}};
  window.SITE_LOGIN=async(email,password)=>{const{error}=await SB.auth.signInWithPassword({email,password});if(error)throw error};
  window.SITE_LOGOUT=()=>SB.auth.signOut();
@@ -499,7 +510,7 @@ const months=()=>[...new Set([today.slice(0,7),...dayDates().map(d=>d.slice(0,7)
 const mOpts=()=>months().map(m=>`<option value="${m}"${m===S.month?' selected':''}>${MES[+m.slice(5)-1]} de ${m.slice(0,4)}</option>`).join('');
 function render(){
  const ready=S.ok.P&&S.ok.D&&S.ok.I&&S.ok.C;$('up').disabled=!ready||!db||!S.edit;
- $('n-lanc').classList.toggle('hidden',!S.edit&&!window.SITE);$('login').classList.toggle('hidden',!window.SITE);$('bk').classList.toggle('hidden',!S.edit);$('out').classList.toggle('hidden',!(window.SITE&&S.edit));
+ $('n-lanc').classList.toggle('hidden',!S.edit&&!window.SITE);$('login').classList.toggle('hidden',!window.SITE);$('bk').classList.toggle('hidden',!S.edit);$('out').classList.toggle('hidden',!(window.SITE&&S.edit));$('eds').classList.toggle('hidden',!(window.SITE&&S.edit&&window.SITE_ACC?.admin));
  $('n-painel').toggleAttribute('aria-current',S.page==='painel');if(S.page==='painel')$('n-painel').setAttribute('aria-current','page');
  $('n-lanc').toggleAttribute('aria-current',S.page==='lanc');if(S.page==='lanc')$('n-lanc').setAttribute('aria-current','page');
  $('v-painel').classList.toggle('hidden',S.page!=='painel');$('v-he').classList.toggle('hidden',S.page!=='he');$('filt').classList.toggle('hidden',S.page==='lanc');$('cfgj').classList.toggle('hidden',!S.edit);$('n-he').toggleAttribute('aria-current',S.page==='he');if(S.page==='he')$('n-he').setAttribute('aria-current','page');$('v-lanc').classList.toggle('hidden',S.page!=='lanc');
@@ -748,7 +759,20 @@ $('bexp').onclick=async()=>{const o={pessoas:{},dias:S.D,ignorados:S.I,config:{g
 $('bimp').onclick=()=>$('bfile').click();
 $('bfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let o;try{o=JSON.parse(await f.text())}catch{say('Esse arquivo não é uma cópia válida.');return}
  let n=0;for(const c of['pessoas','dias','ignorados','config'])for(const[k,v]of Object.entries(o[c]||{})){await save(c+'/'+k,v);n++;if(n%10===0)say('Carregando cópia: '+n+' itens…')}say('Cópia carregada: '+n+' itens.')};
-$('login').onsubmit=async e=>{e.preventDefault();$('lmsg').textContent='Entrando…';try{await window.SITE_LOGIN($('lem').value,$('lpw').value);location.reload()}catch(x){$('lmsg').textContent='E-mail ou senha não conferem.'}};
+let LM='in';const setLM=m=>{LM=m;$('lpw2').classList.toggle('hidden',m==='in');$('lpw2').required=m!=='in';$('lem').classList.toggle('hidden',m==='nova');$('lem').required=m!=='nova';$('lbtn').textContent=m==='in'?'Entrar':m==='novo'?'Criar minha senha':'Salvar nova senha';$('lpw').autocomplete=m==='in'?'current-password':'new-password';$('lmode').textContent=m==='in'?'Primeiro acesso? Criar minha senha':'Já tenho senha, entrar';$('lmsg').textContent=''};
+$('lmode').onclick=e=>{e.preventDefault();setLM(LM==='in'?'novo':'in')};
+$('lforgot').onclick=async e=>{e.preventDefault();const em=$('lem').value.trim();if(!em){$('lmsg').textContent='Digite seu e-mail acima e toque de novo em "Esqueci a senha".';return}try{await window.SITE_RESET(em);$('lmsg').textContent='Se esse e-mail tiver acesso, chega uma mensagem para criar uma nova senha. Veja também o spam.'}catch(x){$('lmsg').textContent='Não deu para enviar agora. Tente de novo em alguns minutos.'}};
+$('login').onsubmit=async e=>{e.preventDefault();const em=$('lem').value.trim(),pw=$('lpw').value;
+ if(LM!=='in'&&pw!==$('lpw2').value){$('lmsg').textContent='As duas senhas não são iguais.';return}
+ if(LM==='nova'){$('lmsg').textContent='Salvando…';try{await window.SITE_NEWPW(pw);$('lmsg').textContent='Senha nova salva.';location.hash='#lancamento';location.reload()}catch(x){$('lmsg').textContent='Não deu para salvar. Use pelo menos 6 caracteres.'}return}
+ if(LM==='novo'){$('lmsg').textContent='Conferindo…';try{if(!await window.SITE_ALLOWED(em)){$('lmsg').textContent='Esse e-mail não tem acesso. Peça ao administrador para cadastrar você.';return}const r=await window.SITE_SIGNUP(em,pw);$('lmsg').textContent=r==='in'?'Pronto.':'Enviamos um e-mail para '+em+'. Abra e toque no link de confirmação. Depois volte aqui e entre com a senha.';if(r==='in')location.reload()}catch(x){$('lmsg').textContent=/already|registered/i.test(x.message||'')?'Esse e-mail já tem senha. Toque em "Já tenho senha, entrar" ou em "Esqueci a senha".':'Não deu para criar agora. Use pelo menos 6 caracteres e tente de novo.'}return}
+ $('lmsg').textContent='Entrando…';try{await window.SITE_LOGIN(em,pw);location.reload()}catch(x){$('lmsg').textContent=/confirm/i.test(x.message||'')?'Falta confirmar o e-mail: abra a mensagem que enviamos e toque no link.':'E-mail ou senha não conferem.'}};
+if(window.SITE)window.SITE_ONRECOVERY=()=>{location.hash='#lancamento';setLM('nova');$('lmsg').textContent='Digite sua nova senha.'};if(window.SITE&&window.__recovery)window.SITE_ONRECOVERY();
+const edRender=async()=>{if(!window.SITE||!window.SITE_ACC?.admin)return;try{const l=await window.SITE_EDITORES.list();$('edl').innerHTML=l.map(e=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 6px 6px 14px;flex-wrap:wrap"><span>${esc(e.email)}${e.admin?' <b style="font-size:12px;color:#00512A">· administrador</b>':e.trocar_senha?' <span style="font-size:12px;color:#8a6d00">· ainda não trocou a senha</span>':''}</span><span style="display:flex;gap:6px"><button class="btn ghost" data-edpw="${esc(e.email)}" type="button">Nova senha</button>${e.admin?'':`<button class="btn ghost" data-edrm="${esc(e.email)}" type="button">Tirar</button>`}</span></div>`).join('')}catch(x){$('edm').textContent='Não deu para carregar a lista.'}};
+$('edf').onsubmit=async e=>{e.preventDefault();const em=$('ede').value.trim().toLowerCase(),pw=$('edp').value;$('edm').textContent='Salvando…';try{await window.SITE_EDITORES.save(em,pw);$('ede').value='';$('edp').value='';$('ede').readOnly=false;$('edb').textContent='Cadastrar';$('edm').textContent=`Pronto. Passe para a pessoa: link ${location.origin+location.pathname}#lancamento, e-mail ${em} e a senha provisória. No primeiro login ela cria a própria senha.`;edRender()}catch(x){$('edm').textContent='Não deu para salvar: '+(x.message||x)}};
+$('edl').onclick=async e=>{const pw=e.target.closest('[data-edpw]');if(pw){$('ede').value=pw.dataset.edpw;$('ede').readOnly=true;$('edp').value='';$('edp').focus();$('edb').textContent='Salvar nova senha';$('edm').textContent='Digite uma senha provisória nova para '+pw.dataset.edpw+'.';return}
+ const b=e.target.closest('[data-edrm]');if(!b)return;const em=b.dataset.edrm;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmar';setTimeout(()=>{b.dataset.ok='';b.textContent='Tirar'},4000);return}
+ try{await window.SITE_EDITORES.remove(em);$('edm').textContent=em+' não pode mais lançar.';edRender()}catch(x){$('edm').textContent='Não deu para tirar.'}};
 $('out').onclick=async()=>{await window.SITE_LOGOUT();location.reload()};
 $('lim').onchange=e=>save('config/geral',{...S.C,limite:+e.target.value});
 document.addEventListener('change',e=>{const t=e.target;
@@ -797,7 +821,7 @@ $('xls').onclick=async()=>{if(!dl){say('O download não está disponível aqui.'
 // ---------- start ----------
 route();
 (async()=>{dl=await __site.use('downloads');db=await __site.use('db');const us=await __site.use('user');
- S.edit=!!(us&&await us.canEdit());render();
+ S.edit=!!(us&&await us.canEdit());if(window.SITE&&window.SITE_ACC?.trocar_senha){S.edit=false;window.SITE_FORCEPW=true}render();edRender();if(window.SITE_FORCEPW){setLM('nova');$('lmode').classList.add('hidden');$('lforgot').classList.add('hidden');$('lmsg').textContent='Primeiro acesso: crie a sua própria senha para continuar.'}else if(window.SITE&&!S.edit&&window.SITE_ME)$('lmsg').textContent='Você entrou como '+window.SITE_ME+', mas esse e-mail não tem acesso para lançar.';
  if(!db){$('sub').textContent='Não consegui abrir os dados. Abra a página com sua conta do Claude.';return}
  const tm=setTimeout(()=>{if(!(S.ok.P&&S.ok.D))say('Os dados estão demorando para chegar. Verifique a conexão.')},10000);
  const sub=(col,key,fn)=>db.collection(col).onSnapshot(s=>{fn(s);if(!s.metadata.fromCache)S.ok[key]=1;if(S.ok.P&&S.ok.D){clearTimeout(tm);if($('status').textContent.startsWith('Os dados'))say('')}if(!dlg.open)render();else header()},e=>say('Erro ao ler os dados: '+(e.message||e.code)));

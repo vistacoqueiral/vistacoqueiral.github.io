@@ -97,9 +97,9 @@ tfoot td{background:var(--soft);font-weight:700;padding:6px 2px}tfoot td.n{backg
 .ph,.pr{display:grid;grid-template-columns:minmax(0,1fr) 240px 210px;gap:10px;align-items:center;padding:8px 16px}
 .ph{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);padding-top:10px;padding-bottom:4px}
 .pr{border-top:1px solid var(--line)}.pr .pn b{font-weight:600}.pr .pn small{display:block;color:var(--mut);font-size:12.5px}
-.pr .pa{display:block;color:var(--ink);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pr .inp{width:100%;min-height:38px;font-size:14px}
+.pr .pa{display:block;color:var(--ink);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pr .pa.rq{font-weight:600;color:light-dark(var(--brand),#7fd36a)}.pr .inp{width:100%;min-height:38px;font-size:14px}
 .pr .pb{display:flex;gap:6px;justify-content:flex-end}.pr .pb .btn{min-height:38px;padding:0 12px;font-size:14px}
-@media (max-width:700px){.ph{display:none}.pr{grid-template-columns:1fr auto;gap:6px 10px;padding:10px 14px}.pr .pe{grid-column:1/-1;grid-row:2}.pr .pb{grid-column:2;grid-row:1}.pr .pb .btn{padding:0 10px}.pr .pa::before{content:'Responsável: ';color:var(--mut)}}
+@media (max-width:700px){.ph{display:none}.pr{grid-template-columns:1fr auto;gap:6px 10px;padding:10px 14px}.pr .pe{grid-column:1/-1;grid-row:2}.pr .pb{grid-column:2;grid-row:1}.pr .pb .btn{padding:0 10px}.pr .pa::before{content:'Responsável: ';color:var(--mut)}.pr .pa.rq::before{content:none}}
 
 .row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 .row .grow{flex:1 1 240px}.row small{color:var(--mut)}
@@ -632,14 +632,15 @@ function renderAlerts(){const a=[];
  $('alerts').innerHTML=a.join('')}
 function renderPeople(){const q=norm($('q').value),f=$('pf').value,w=efWeek(),ra=respAuto(),tm={};
  if(w)for(const e of w.equipes||[])for(const g of e.grupos||[])for(const l of g.linhas||[])if(l.pid&&!(w.fora||{})[l.pid])tm[l.pid]=e;
+ const rq={};if(w)for(const e of w.equipes||[])for(const r of e.resp||[])if(r&&r[0])rq[norm(r[0])]??=e;for(const p of Object.values(S.P))if(!tm[p.id]&&rq[norm(p.nome)]){tm[p.id]=rq[norm(p.nome)];p._rq=1}else delete p._rq;
  const ps=people().filter(p=>(!q||norm(p.nome).includes(q)||norm(p.funcao).includes(q)||String(p.chapa||'').includes(q))&&(f==='desl'?saiu(p)||p.oculto:!(saiu(p)||p.oculto))&&(!f||(f==='D'||f==='I'?cat(p)===f:f==='semresp'?!p.enc:f==='aviso'?sitNow(p):1)));
- const ord=(x,y)=>(x.fn||'').localeCompare(y.fn||'')||x.nm.localeCompare(y.nm),G=[];
+ const ord=(x,y)=>(!!S.P[y.id]._rq-!!S.P[x.id]._rq)||(x.fn||'').localeCompare(y.fn||'')||x.nm.localeCompare(y.nm),G=[];
  if(f==='desl')G.push(['Desligados e excluídos','',ps]);else{
   for(const e of (w&&w.equipes)||[]){const l=ps.filter(p=>tm[p.id]===e);if(l.length){const r=l.find(p=>ra[p.id]);G.push([nm(e.nome),r?'Responsável: '+ra[r.id].n:'Equipe sem encarregado no efetivo',l,1])}}
   const rest=ps.filter(p=>!tm[p.id]);const d=rest.filter(p=>cat(p)==='D'),i=rest.filter(p=>cat(p)==='I');
   if(d.length)G.push(['Diretos sem equipe no efetivo','Responsável à mão até entrar numa equipe',d]);if(i.length)G.push(['Indiretos (escritório, encarregados)','Responsável à mão',i])}
  const row=p=>{const au=ra[p.id];return`<div class="pr"><div class="pn"><b>${esc(p.nm)}</b>${sitTag(p)}<small>${esc(p.fn||'Sem cargo')}${p.chapa?' · '+esc(p.chapa):''}${(p.pis||[]).length?'':' · sem ponto'}${saiu(p)?' · saiu '+br(fim(p))+(p.dem?'':' (fim do aviso)'):''}${p.oculto?' · excluído':''}</small></div>
- <div class="pe">${au?`<span class="pa" title="Vem do efetivo da semana">${esc(au.n)}</span>`:`<input class="inp" list="respl" placeholder="Responsável" aria-label="Responsável de ${esc(p.nm)}" data-resp="${esc(p.id)}" value="${esc(p.enc||'')}">`}</div>
+ <div class="pe">${S.P[p.id]._rq?`<span class="pa rq">Responsável da equipe</span>`:au?`<span class="pa" title="Vem do efetivo da semana">${esc(au.n)}</span>`:`<input class="inp" list="respl" placeholder="Responsável" aria-label="Responsável de ${esc(p.nm)}" data-resp="${esc(p.id)}" value="${esc(p.enc||'')}">`}</div>
  <div class="pb"><button class="btn ghost" data-av="${esc(p.id)}">Situação</button><button class="btn ghost" data-edit="${esc(p.id)}">Editar</button></div></div>`};
  $('ppl').innerHTML=G.length?G.map(([t,sub,l,eq])=>`<details class="pg" open><summary><span class="pt">${esc(t)}</span><span class="pc">${l.length}</span><small>${esc(sub)}</small></summary><div class="ph"><span>Nome · função</span><span>Responsável${eq?' (pelo efetivo)':''}</span><span></span></div>${l.sort(ord).map(row).join('')}</details>`).join(''):'<p class="note">Ninguém encontrado.</p>';
  const ig=Object.entries(S.I);$('ign').innerHTML=ig.map(([k,v])=>`<div class="row"><div class="grow"><b>${esc(v.nome)}</b><br><small>PIS ${esc(k)}</small></div><button class="btn ghost" data-unign="${esc(k)}">Perguntar de novo</button></div>`).join('')||'<p class="note">Ninguém.</p>'}

@@ -72,6 +72,8 @@ tr.vaga td{background:#FFF1CC;border-bottom-color:#F3DC9A}tr.vaga td:first-child
 .pop b{display:block;font-size:11px;color:var(--mut);padding:8px 10px 4px;text-transform:uppercase;letter-spacing:.04em}
 .pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 10px;border-radius:8px;cursor:pointer}.pop button:hover{background:var(--bg)}.pop .del{color:var(--F)}
 .shade{position:fixed;inset:0;z-index:29;background:transparent}
+.pop [hidden]{display:none!important}.pop .srch{position:sticky;top:-6px;background:#fff;padding:6px 4px 6px;margin:-6px -6px 4px;border-bottom:1px solid var(--line);z-index:1}.pop .srch input{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:9px 10px 9px 32px;font:inherit;font-size:14px;background:#F3F5F9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23686E73' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 4 4'/%3E%3C/svg%3E") no-repeat 10px center}.pop .srch input:focus{outline:2px solid var(--g,#00512A);background-color:#fff}.pop .pk small{display:block;color:var(--mut);font-size:11.5px;margin-top:1px}.pop .none{padding:10px;color:var(--mut);font-size:13px}.pop.pick{width:340px;max-width:calc(100vw - 16px)}
+.add .addp,.madd .addp{border:1px dashed #C9CED2;color:var(--mut);border-radius:10px;padding:7px 12px;background:#fff;min-height:38px;cursor:pointer;font:inherit;color:inherit;text-align:left}.madd .addp{width:100%;border-style:dashed;border-color:#C9CED2;padding:9px;color:var(--mut);font-size:13px}
 /* celular */
 .mlist,.bnav,.mchips{display:none}
 @media (max-width:760px){
@@ -274,9 +276,9 @@ function lineMenu(gi,li){const e=curEq(),l=e.grupos[gi].linhas[li],al=alocados(W
  const dest=W().equipes.flatMap(x=>x.grupos.map((g,j)=>[x.id+'|'+j,cap(x.nome)+' › '+cap(g.nome)])).filter(([v])=>v!==e.id+'|'+gi);
  if(l.pid)return`<b>Mover para</b>${dest.map(([v,t])=>`<button data-do="mv" data-v="${v}">${esc(t)}</button>`).join('')}<b>Outras</b><button data-do="vg">Trocar por vaga a contratar</button><button class="del" data-do="out">Tirar da equipe</button>`;
  const liv=ativos().filter(([k])=>!al[k]),pr=liv.filter(([k,p])=>p.f===l.vaga),ot=liv.filter(([k,p])=>p.f!==l.vaga);
- return`<b>Preencher vaga de ${esc(cap(l.vaga))}</b>${pr.map(([k,p])=>`<button data-do="fill" data-v="${k}">${esc(cap(p.n))}</button>`).join('')||'<button disabled>Ninguém sem equipe com esse cargo</button>'}${ot.length?`<b>Outro cargo</b>${ot.sort((a,b)=>a[1].n.localeCompare(b[1].n)).map(([k,p])=>`<button data-do="fill" data-v="${k}">${esc(cap(p.n))} · ${esc(fnc(p.f))}</button>`).join('')}`:''}<b>Outras</b><button class="del" data-do="del">Apagar vaga</button>`}
+ return`<b>Preencher vaga de ${esc(cap(l.vaga))}</b>${pr.map(([k,p])=>`<button data-do="fill" data-v="${k}" data-q="${esc(p.n+' '+p.f+' '+p.c)}">${esc(cap(p.n))}</button>`).join('')||'<button disabled>Ninguém sem equipe com esse cargo</button>'}${ot.length?`<b>Outro cargo</b>${ot.sort((a,b)=>a[1].n.localeCompare(b[1].n)).map(([k,p])=>`<button data-do="fill" data-v="${k}" data-q="${esc(p.n+' '+p.f+' '+fnc(p.f)+' '+p.c)}">${esc(cap(p.n))} · ${esc(fnc(p.f))}</button>`).join('')}`:''}<b>Outras</b><button class="del" data-do="del">Apagar vaga</button>`}
 function addSelects(gi){const al=alocados(W()),liv=ativos().filter(([k])=>!al[k]).sort((a,b)=>isI(a[1])-isI(b[1])||a[1].n.localeCompare(b[1].n));
- return[`<select data-a="ap" data-g="${gi}" aria-label="Adicionar pessoa"><option value="">+ Pessoa</option>${liv.map(([k,p])=>`<option value="${k}">${esc(cap(p.n))} · ${esc(fnc(p.f))}</option>`).join('')}</select>`,
+ return[`<button type="button" class="addp" data-a="addp" data-g="${gi}" aria-label="Adicionar pessoa (com busca)">+ Pessoa</button>`,
  `<select data-a="av" data-g="${gi}" aria-label="Adicionar vaga"><option value="">+ Vaga a contratar</option>${funcs().map(f=>`<option value="${esc(f)}">${esc(cap(f))}</option>`).join('')}</select>`]}
 function equipe(e){const ds=days(),w=W();let n=0;
  let h=mob()?`<div class="mchips">${w.equipes.map(x=>`<button data-meq="${x.id}" aria-selected="${x.id===e.id}">${esc(cap(x.nome))}</button>`).join('')}<button data-t="nova">+ Nova</button></div>`:'';
@@ -346,9 +348,23 @@ function printSheet(list){const ds=days();$('print').innerHTML=list.map(e=>{let 
  <div class="foot"><table class="pt"><thead><tr><th>FUNÇÃO</th><th>NA EQUIPE</th><th>A CONTRATAR</th></tr></thead><tbody>${rp.map(([f,x])=>`<tr><td>${esc(f)}</td><td class="c">${x.n}</td><td class="c">${x.v||''}</td></tr>`).join('')}<tr><td><b>TOTAL</b></td><td class="c"><b>${rp.reduce((a,b)=>a+b[1].n,0)}</b></td><td class="c"><b>${rp.reduce((a,b)=>a+b[1].v,0)}</b></td></tr></tbody></table>
  <div style="font-size:8.5px;line-height:1.5">Linhas amarelas = vaga a contratar. Legenda: P presente · F falta · D desligado · FER feriado · FE férias · AT atestado.<br>Dias em branco: ainda sem ponto (preencher à mão se precisar).</div></div></div>`}).join('');setTimeout(()=>print(),60)}
 // ações
+const nrm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function addSearch(){const bs=[...pop.querySelectorAll('button[data-do=fill],button[data-pk]')];if(bs.length<6)return;const d=document.createElement('div');d.className='srch';d.innerHTML='<input type="search" placeholder="Buscar nome, cargo ou matrícula" aria-label="Buscar pessoa" autocomplete="off">';pop.prepend(d);const inp=d.querySelector('input'),nn=document.createElement('div');nn.className='none';nn.textContent='Ninguém encontrado.';nn.hidden=true;pop.append(nn);
+ inp.oninput=()=>{const q=nrm(inp.value).split(/\s+/).filter(Boolean);let vis=0;for(const b of bs){const ok=q.every(w=>nrm(b.dataset.q||b.textContent).includes(w));b.hidden=!ok;if(ok)vis++}pop.querySelectorAll('b').forEach(h=>{let x=h.nextElementSibling,any=false;while(x&&x.tagName!=='B'){if(x.tagName==='BUTTON'&&!x.hidden)any=true;x=x.nextElementSibling}h.hidden=!any&&q.length>0});nn.hidden=vis>0};
+ inp.onkeydown=ev=>{if(ev.key==='Enter'){const f=bs.find(b=>!b.hidden);if(f){ev.preventDefault();f.click()}}if(ev.key==='Escape')closePop()};
+ if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>inp.focus(),0);else inp.focus()}
+function place(btn){const r=btn.getBoundingClientRect(),ph=pop.offsetHeight,pw=pop.offsetWidth;pop.style.left=Math.max(8,Math.min(innerWidth-pw-8,r.left+pw>innerWidth?r.right-pw:r.left))+'px';pop.style.top=(r.bottom+ph+8>innerHeight?Math.max(8,r.top-ph-4):r.bottom+4)+'px'}
+function openPick(btn,mode){closePop();const gi=+btn.dataset.g,R=mode==='resp',ja=new Set((curEq().resp||[]).map(r=>r[0])),al=alocados(W());
+ const liv=(R?Object.entries(P).filter(([k,p])=>!ja.has(p.n)&&!(p.d&&p.d<isoOf(new Date()))):ativos().filter(([k])=>!al[k])).sort((a,b)=>R?(isI(b[1])-isI(a[1])||a[1].n.localeCompare(b[1].n)):(isI(a[1])-isI(b[1])||a[1].n.localeCompare(b[1].n)));
+ const sh=document.createElement('div');sh.className='shade';sh.onclick=closePop;document.body.append(sh);
+ pop=document.createElement('div');pop.className='pop pick';
+ const dir=liv.filter(([k,p])=>!isI(p)),ind=liv.filter(([k,p])=>isI(p)),it=([k,p])=>`<button class="pk" data-pk="${k}" data-q="${esc(p.n+' '+p.f+' '+fnc(p.f)+' '+p.c)}">${esc(cap(p.n))}<small>${esc(fnc(p.f))}${p.c?' · '+esc(p.c):''}</small></button>`;
+ pop.innerHTML=R?`${ind.length?`<b>Indiretos (encarregados, engenharia…)</b>${ind.map(it).join('')}`:''}${dir.length?`<b>Outros</b>${dir.map(it).join('')}`:''}`:liv.length?`${dir.length?`<b>Diretos sem equipe</b>${dir.map(it).join('')}`:''}${ind.length?`<b>Indiretos</b>${ind.map(it).join('')}`:''}`:'<div class="none">Todo mundo já está em alguma equipe.</div>';
+ document.body.append(pop);addSearch();place(btn);
+ pop.onclick=ev=>{const b=ev.target.closest('button[data-pk]');if(!b)return;const k=b.dataset.pk;if(R){curEq().resp.push([P[k].n,P[k].f]);toast(cap(P[k].n)+' agora é responsável.');closePop();return render()}const g=curEq().grupos[gi];g.linhas.push({pid:k});toast(cap(P[k].n)+' entrou em '+cap(g.nome)+'.');closePop();render()}}
 let pop=null;function closePop(){pop?.remove();document.querySelector('.shade')?.remove();pop=null}
 function openMenu(btn){closePop();const gi=+btn.dataset.g,li=+btn.dataset.l;const sh=document.createElement('div');sh.className='shade';sh.onclick=closePop;document.body.append(sh);
- pop=document.createElement('div');pop.className='pop';pop.innerHTML=lineMenu(gi,li);document.body.append(pop);
+ pop=document.createElement('div');pop.className='pop';pop.innerHTML=lineMenu(gi,li);document.body.append(pop);addSearch();
  const r=btn.getBoundingClientRect(),ph=pop.offsetHeight,pw=pop.offsetWidth;pop.style.left=Math.max(8,Math.min(innerWidth-pw-8,r.right-pw))+'px';pop.style.top=(r.bottom+ph+8>innerHeight?Math.max(8,r.top-ph-4):r.bottom+4)+'px';
  pop.onclick=ev=>{const b=ev.target.closest('button[data-do]');if(!b)return;const e=curEq(),g=e.grupos[gi],l=g.linhas[li],v=b.dataset.v;
   if(b.dataset.do==='mv'){g.linhas.splice(li,1);const[eid,j]=v.split('|');W().equipes.find(x=>x.id===eid).grupos[+j].linhas.push(l);toast(cap(P[l.pid].n)+' foi para '+b.textContent+'.')}
@@ -372,6 +388,7 @@ $('main').addEventListener('click',ev=>{const b=ev.target.closest('[data-a],[dat
  if(b.dataset.meq){ST.meq=b.dataset.meq;ST.tab=b.dataset.meq;return render()}
  if(b.dataset.t==='nova')return nova();
  const a=b.dataset.a,w=W(),e=curEq();
+ if(a==='addp')return openPick(b);
  if(a==='menu')return openMenu(b);
  if(a==='ren2')return rename(e);
  if(a==='prm')return printSheet([e]);
@@ -379,7 +396,7 @@ $('main').addEventListener('click',ev=>{const b=ev.target.closest('[data-a],[dat
  if(a==='gd'){const g=e.grupos[+b.dataset.g];if(g.linhas.length&&!b.dataset.ok){b.dataset.ok=1;b.textContent='confirmar?';return}e.grupos.splice(+b.dataset.g,1)}
  else if(a==='ga'){const v=$('ng').value.trim();if(!v)return $('ng').focus();e.grupos.push({nome:v.toUpperCase(),linhas:[]})}
  else if(a==='rr')e.resp.splice(+b.dataset.i,1);
- else if(a==='ra'){const ks=Object.entries(P).filter(([k,p])=>isI(p)).sort((x,y)=>x[1].n.localeCompare(y[1].n));const s=document.createElement('select');s.className='sel';s.innerHTML='<option value="">Escolher responsável…</option>'+ks.map(([k,p])=>`<option value="${k}">${esc(cap(p.n))} · ${esc(fnc(p.f))}</option>`).join('');b.replaceWith(s);s.focus();s.onchange=()=>{if(s.value){const p=P[s.value];e.resp.push([p.n,p.f])}render()};return}
+ else if(a==='ra')return openPick(b,'resp');
  else if(a==='ed'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo para apagar a equipe';return}w.equipes=w.equipes.filter(x=>x!==e);ST.tab='resumo'}
  else return;
  render()});

@@ -90,6 +90,17 @@ tfoot td{background:var(--soft);font-weight:700;padding:6px 2px}tfoot td.n{backg
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut);margin:10px 0 0}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
 .list{display:grid;gap:8px}
+.pg{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}.pg+.pg{margin-top:4px}
+.pg>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:12px 16px;background:light-dark(#F0F5CD,#1d2b20);border-bottom:1px solid var(--line)}.pg>summary::-webkit-details-marker{display:none}
+.pg>summary::before{content:'';width:7px;height:7px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(-45deg);transition:transform .15s}.pg[open]>summary::before{transform:rotate(45deg)}
+.pg .pt{font-weight:700;font-size:16px}.pg .pc{font-size:12px;font-weight:700;border-radius:10px;padding:1px 8px;background:var(--brand);color:#fff}.pg>summary small{flex-basis:100%;margin-left:17px;color:var(--mut);font-size:12.5px}
+.ph,.pr{display:grid;grid-template-columns:minmax(0,1fr) 240px 210px;gap:10px;align-items:center;padding:8px 16px}
+.ph{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);padding-top:10px;padding-bottom:4px}
+.pr{border-top:1px solid var(--line)}.pr .pn b{font-weight:600}.pr .pn small{display:block;color:var(--mut);font-size:12.5px}
+.pr .pa{display:block;color:var(--ink);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pr .inp{width:100%;min-height:38px;font-size:14px}
+.pr .pb{display:flex;gap:6px;justify-content:flex-end}.pr .pb .btn{min-height:38px;padding:0 12px;font-size:14px}
+@media (max-width:700px){.ph{display:none}.pr{grid-template-columns:1fr auto;gap:6px 10px;padding:10px 14px}.pr .pe{grid-column:1/-1;grid-row:2}.pr .pb{grid-column:2;grid-row:1}.pr .pb .btn{padding:0 10px}.pr .pa::before{content:'Responsável: ';color:var(--mut)}}
+
 .row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 .row .grow{flex:1 1 240px}.row small{color:var(--mut)}
 .row .inp{width:150px}
@@ -616,11 +627,18 @@ function renderAlerts(){const a=[];
  const mi=missing();if(mi.length===1){const x=mi[0];a.push(`<div class="alert"><p><b>${esc(x.p.nm)}</b> (${esc(x.p.fn)}) não bate ponto há ${x.run.length} dias, desde ${br(x.run[0])}${x.last?'. Última vez: '+br(x.last):''}. O que aconteceu?</p><button class="btn" data-miss="${esc(x.p.id)}">Responder</button></div>`)}
  else if(mi.length)a.push(`<div class="alert"><p><b>${mi.length} pessoas</b> pararam de bater ponto e precisam ser classificadas (férias, atestado, afastado, abandono, aviso ou demitido).</p><button class="btn" data-gosit="1">Classificar</button></div>`);
  $('alerts').innerHTML=a.join('')}
-function renderPeople(){const q=norm($('q').value),f=$('pf').value;
- const ps=people().filter(p=>(!q||norm(p.nome).includes(q))&&(!f||(f==='D'||f==='I'?cat(p)===f&&!p.dem:f==='semresp'?!p.enc&&!p.dem:f==='aviso'?sitNow(p):f==='desl'?p.dem||p.oculto:1)));
- $('ppl').innerHTML=ps.map(p=>`<div class="row"><div class="grow"><b>${esc(p.nm)}</b>${sitTag(p)}<br><small>${AREA[cat(p)]} · ${esc(p.fn||'Sem cargo')}${p.chapa?' · chapa '+esc(p.chapa):''}${(p.pis||[]).length?'':' · ainda sem ponto'}${p.dem?' · desligado em '+br(p.dem)+'/'+p.dem.slice(0,4):''}${p.oculto?' · excluído da lista':''}</small></div>
- ${p.encAuto?`<span class="inp" style="display:inline-flex;flex-direction:column;justify-content:center;background:#F0F5CD;border-color:#d9e3a0;line-height:1.2" title="Vem do efetivo da semana">${esc(p.enc)}<small style="color:#5b6b1f">pelo efetivo · ${esc(nm(p.encAuto))}</small></span>`:`<input class="inp" list="respl" placeholder="Responsável" aria-label="Responsável de ${esc(p.nm)}" data-resp="${esc(p.id)}" value="${esc(p.enc||'')}">`}
- <button class="btn ghost" data-av="${esc(p.id)}">Situação</button><button class="btn ghost" data-edit="${esc(p.id)}">Editar</button></div>`).join('')||'<p class="note">Ninguém encontrado.</p>';
+function renderPeople(){const q=norm($('q').value),f=$('pf').value,w=efWeek(),ra=respAuto(),tm={};
+ if(w)for(const e of w.equipes||[])for(const g of e.grupos||[])for(const l of g.linhas||[])if(l.pid&&!(w.fora||{})[l.pid])tm[l.pid]=e;
+ const ps=people().filter(p=>(!q||norm(p.nome).includes(q)||norm(p.funcao).includes(q)||String(p.chapa||'').includes(q))&&(f==='desl'?p.dem||p.oculto:!(p.dem||p.oculto))&&(!f||(f==='D'||f==='I'?cat(p)===f:f==='semresp'?!p.enc:f==='aviso'?sitNow(p):1)));
+ const ord=(x,y)=>(x.fn||'').localeCompare(y.fn||'')||x.nm.localeCompare(y.nm),G=[];
+ if(f==='desl')G.push(['Desligados e excluídos','',ps]);else{
+  for(const e of (w&&w.equipes)||[]){const l=ps.filter(p=>tm[p.id]===e);if(l.length){const r=l.find(p=>ra[p.id]);G.push([nm(e.nome),r?'Responsável: '+ra[r.id].n:'Equipe sem encarregado no efetivo',l,1])}}
+  const rest=ps.filter(p=>!tm[p.id]);const d=rest.filter(p=>cat(p)==='D'),i=rest.filter(p=>cat(p)==='I');
+  if(d.length)G.push(['Diretos sem equipe no efetivo','Responsável à mão até entrar numa equipe',d]);if(i.length)G.push(['Indiretos (escritório, encarregados)','Responsável à mão',i])}
+ const row=p=>{const au=ra[p.id];return`<div class="pr"><div class="pn"><b>${esc(p.nm)}</b>${sitTag(p)}<small>${esc(p.fn||'Sem cargo')}${p.chapa?' · '+esc(p.chapa):''}${(p.pis||[]).length?'':' · sem ponto'}${p.dem?' · saiu '+br(p.dem):''}${p.oculto?' · excluído':''}</small></div>
+ <div class="pe">${au?`<span class="pa" title="Vem do efetivo da semana">${esc(au.n)}</span>`:`<input class="inp" list="respl" placeholder="Responsável" aria-label="Responsável de ${esc(p.nm)}" data-resp="${esc(p.id)}" value="${esc(p.enc||'')}">`}</div>
+ <div class="pb"><button class="btn ghost" data-av="${esc(p.id)}">Situação</button><button class="btn ghost" data-edit="${esc(p.id)}">Editar</button></div></div>`};
+ $('ppl').innerHTML=G.length?G.map(([t,sub,l,eq])=>`<details class="pg" open><summary><span class="pt">${esc(t)}</span><span class="pc">${l.length}</span><small>${esc(sub)}</small></summary><div class="ph"><span>Nome · função</span><span>Responsável${eq?' (pelo efetivo)':''}</span><span></span></div>${l.sort(ord).map(row).join('')}</details>`).join(''):'<p class="note">Ninguém encontrado.</p>';
  const ig=Object.entries(S.I);$('ign').innerHTML=ig.map(([k,v])=>`<div class="row"><div class="grow"><b>${esc(v.nome)}</b><br><small>PIS ${esc(k)}</small></div><button class="btn ghost" data-unign="${esc(k)}">Perguntar de novo</button></div>`).join('')||'<p class="note">Ninguém.</p>'}
 function renderSit(){const m=missing();
  $('sit0').innerHTML=m.map(x=>`<div class="row"><div class="grow"><b>${esc(x.p.nm)}</b><br><small>${esc(x.p.fn)} · sem ponto há ${x.run.length} dias, desde ${br(x.run[0])}${x.last?' · última presença '+br(x.last):''}</small></div><button class="btn green" data-av="${esc(x.p.id)}">Classificar</button></div>`).join('')||'<p class="note">Ninguém sem classificar.</p>';

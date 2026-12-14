@@ -250,7 +250,7 @@ function st(p,d){const r=RAW.D[d];const man=r&&r.manual&&r.manual[p.id];if(man)r
  if(!r){if(!h||(p.d&&d>p.d))return'';return'FER'}
  if(p.d&&d>p.d)return'D';if(p.a&&d<p.a)return'';if((p.pis||[]).some(x=>(r.marcas||{})[x]))return'P';const si=sitOn(p,d);if(si)return SIT[si.tipo][0];return h?'FER':'F'}
 function buildP(){const cad=RAW.E.cadastro||{};P={};for(const[k,x]of Object.entries(RAW.P)){if(x.oculto)continue;const c=cad[k]||{};
- P[k]={id:k,n:String(x.nome||'').trim(),f:x.funcao||'',c:String(c.mat||x.chapa||''),a:c.adm||x.adm||'',d:x.dem||'',pis:x.pis||[],s:x.situacao||null,av:c.aviso||''}}
+ P[k]={id:k,n:String(x.nome||'').trim(),f:x.funcao||'',c:String(c.mat||x.chapa||''),a:c.adm||x.adm||'',d:x.dem||(x.situacao&&x.situacao.tipo==='aviso'?x.situacao.ate:'')||(!(x.situacao&&x.situacao.tipo)?c.aviso:'')||'',dmA:!x.dem,pis:x.pis||[],s:x.situacao||null,av:c.aviso||''}}
  IND=new Set(RAW.C.indiretos||[])}
 const WK=d=>{const x=new Date(d+'T12:00:00Z');const w=(x.getUTCDay()+6)%7;x.setUTCDate(x.getUTCDate()-w);return iso(x)};
 let ST={semanas:{},atual:null,tab:'resumo',meq:null};

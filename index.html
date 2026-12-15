@@ -280,6 +280,20 @@ nav a[aria-current=page],nav a[aria-current=page]:hover{background:var(--lime);c
 }
 @media(min-width:1280px){#v-painel .grid2,#v-he .grid2{grid-template-columns:1fr 1fr}.chart{height:260px}}
 @media(prefers-reduced-motion:no-preference){.btn{transition:filter .15s}.btn:hover{filter:brightness(1.07)}}
+
+.atvtop .card{border-radius:14px;padding:14px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:1px solid var(--bd,#E0E0E0)}
+.atvtop .ok{background:light-dark(#EAF6E4,#16301f)}.atvtop .pend{background:light-dark(#FFF4D6,#3a3012);border-color:light-dark(#E9C46A,#7a6220)}
+.atvtop b.big{font-size:30px;line-height:1}.atvtop .g{flex:1;min-width:200px}
+.ahl{display:grid;gap:8px}.ar{display:grid;grid-template-columns:minmax(170px,1.4fr) 90px 1fr 1fr auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid light-dark(#e3e3e3,#333);border-radius:12px;background:light-dark(#fff,#1b1b1b)}
+.ar .am{display:grid;gap:4px;justify-items:start}.ar .am b{font-size:16px}.ar .an b{display:block;font-size:26px;line-height:1}.ar .an span{font-size:12px;color:var(--mut)}.ar .ax{font-size:13px;line-height:1.5}.ar .ab{display:flex;gap:6px}.ar .ab .btn{padding:6px 12px}
+.ar .up{color:light-dark(#0B7C35,#7fd99a);font-weight:700}.ar .dn{color:light-dark(#a33,#f19a9a);font-weight:700}.ar .mu{color:var(--mut)}
+.ar .tg{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap}.ar .tg.ok{background:light-dark(#DFF3D3,#1f3d25);color:light-dark(#145C1F,#a6e3b0)}.ar .tg.at{background:light-dark(#FDE6C4,#4a3414);color:light-dark(#8A4B00,#f3c58a)}
+.dl2{display:grid;gap:6px;margin:6px 0 14px}.dl2 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 10px;border:1px solid light-dark(#e6e6e6,#333);border-radius:10px}.dl2 .row .grow{flex:1;min-width:180px}
+.pv{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.pv div{background:light-dark(#F3F5F9,#222);border-radius:10px;padding:8px;text-align:center}.pv b{display:block;font-size:22px}.pv span{font-size:12px;color:var(--mut)}
+.pvl{max-height:180px;overflow:auto;font-size:13px;margin:4px 0 8px;padding-left:18px}
+.appl{margin:12px 0 4px;padding:10px 12px;border-radius:10px;background:light-dark(#F0F5CD,#2a3115);border:1px solid light-dark(#d7e39a,#4a5520)}.appl>b{display:block;margin-bottom:6px}
+.tg2{font-size:11px;font-weight:700;padding:3px 9px;border-radius:10px;background:light-dark(#e8ecf2,#2a2f36)}.tg2.up{background:light-dark(#DFF3D3,#1f3d25);color:light-dark(#145C1F,#a6e3b0)}.tg2.dn{background:light-dark(#F6D2D2,#4a1f1f);color:light-dark(#8B1A1A,#f3b0b0)}
+@media (max-width:700px){.ar{grid-template-columns:1fr auto;gap:8px 12px}.ar .am{grid-column:1/-1}.ar .ab{grid-column:1/-1}.ar .ab .btn{flex:1}.pv{grid-template-columns:repeat(2,1fr)}.dl2 .row .btn{flex:1}.dl2 .row .grow{flex-basis:100%}}
 </style>
 </head>
 <body>
@@ -363,6 +377,7 @@ nav a[aria-current=page],nav a[aria-current=page]:hover{background:var(--lime);c
     <button class="tab" role="tab" id="t-grid" aria-selected="true">Lista do mês</button>
     <button class="tab" role="tab" id="t-sit" aria-selected="false">Situação</button>
     <button class="tab" role="tab" id="t-ppl" aria-selected="false">Pessoas e responsáveis</button>
+    <button class="tab" role="tab" id="t-atv" aria-selected="false">Lista de ativos</button>
     <button class="tab" role="tab" id="t-fer" aria-selected="false">Feriados</button>
     <button class="tab" role="tab" id="t-cfg" aria-selected="false">Cargos e jornada</button>
    </div>
@@ -381,6 +396,14 @@ nav a[aria-current=page],nav a[aria-current=page]:hover{background:var(--lime);c
     <h3 class="sec">Ignorados no ponto</h3>
     <p class="note">Quem bateu ponto e você disse para não entrar na lista. A página não pergunta mais por eles.</p>
     <div class="list" id="ign"></div>
+   </div>
+   <div id="s-atv" class="hidden">
+    <div class="atvtop" id="atvst"></div>
+    <div class="acts" style="margin:6px 0 14px"><button class="btn green" id="atvup">Enviar lista de ativos do mês (.xlsx)</button><input type="file" id="atvfile" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></div>
+    <p class="note">Todo mês, até o 1º dia útil, envie a planilha de efetivo do RH (aba CAD, com CHAPA, NOME, FUNÇÃO, ADMISSÃO e DEM). Ela fica guardada no histórico abaixo e serve de base para o efetivo real da obra. A página compara com o mês anterior (quem entrou e quem saiu) e com a lista do app.</p>
+    <h3 class="sec">Histórico</h3>
+    <div id="atvh"></div>
+    <div id="atvdif"></div>
    </div>
    <div id="s-fer" class="hidden">
     <h3 class="sec" id="fer-t">Feriados</h3>
@@ -473,7 +496,7 @@ function sim(x,y){const a=norm(x),b=norm(y);if(!a||!b)return 0;const r=1-lev(a,b
 const monthDays=m=>{const[y,mo]=m.split('-').map(Number),n=new Date(y,mo,0).getDate();return Array.from({length:n},(_,i)=>m+'-'+pad(i+1))};
 
 let db=null,dl=null,pend=null;
-const S={edit:false,E:{},P:{},D:{},I:{},C:{indiretos:[],limite:3},ok:{P:0,D:0,I:0,C:0},page:'painel',tab:'grid',month:today.slice(0,7)};
+const S={edit:false,A:{},E:{},P:{},D:{},I:{},C:{indiretos:[],limite:3},ok:{P:0,D:0,I:0,C:0},page:'painel',tab:'grid',month:today.slice(0,7)};
 
 const PART=['da','de','do','dos','das','e'];
 const nm=s=>String(s||'').toLowerCase().split(/\s+/).filter(Boolean).map((w,i)=>i&&PART.includes(w)?w:w[0].toUpperCase()+w.slice(1)).join(' ');
@@ -546,8 +569,8 @@ function render(){
  $('resp').classList.toggle('hidden',!rs.length&&!rv);$('respl').innerHTML=rs.map(r=>`<option value="${esc(r)}">`).join('');
  header();
  if(S.page==='painel'||S.page==='he')painel();applySeg();
- if(S.page==='lanc'&&S.edit){renderAlerts();for(const t of['grid','sit','ppl','fer','cfg']){$('s-'+t).classList.toggle('hidden',S.tab!==t);$('t-'+t).setAttribute('aria-selected',S.tab===t)}
-  if(S.tab==='grid')$('tables2').innerHTML=tables(people(),true);if(S.tab==='ppl')renderPeople();if(S.tab==='sit')renderSit();if(S.tab==='fer')renderFer();if(S.tab==='cfg')renderCfg()}
+ if(S.page==='lanc'&&S.edit){renderAlerts();for(const t of['grid','sit','ppl','atv','fer','cfg']){$('s-'+t).classList.toggle('hidden',S.tab!==t);$('t-'+t).setAttribute('aria-selected',S.tab===t)}
+  if(S.tab==='grid')$('tables2').innerHTML=tables(people(),true);if(S.tab==='ppl')renderPeople();if(S.tab==='sit')renderSit();if(S.tab==='fer')renderFer();if(S.tab==='atv')renderAtv();if(S.tab==='cfg')renderCfg()}
 }
 function header(){const days=dayDates(),last=days[days.length-1];
  if(!last){if(S.ok.D){$('sub').textContent='Nenhum relatório ainda.';$('kpis').innerHTML=''}return}
@@ -625,10 +648,12 @@ function grid(ps,ds,ed){let h='<table><thead><tr><th class="n">Nome</th>'+ds.map
  if(!ps.length)h+=`<tr><td class="n">${S.ok.P?'Ninguém aqui.':'Carregando…'}</td></tr>`;
  return h+'</tbody><tfoot><tr><td class="n">Presentes</td>'+cP.map((v,i)=>`<td>${S.D[ds[i]]?v:''}</td>`).join('')+'<td></td><td></td><td></td></tr><tr><td class="n">Faltas</td>'+cF.map((v,i)=>`<td>${S.D[ds[i]]?v:''}</td>`).join('')+'<td></td><td></td><td></td></tr></tfoot></table>'}
 function renderAlerts(){const a=[];
+ for(const p of Object.values(S.P))if(p.auto&&!p.oculto&&!saiu(p))a.push(`<div class="alert"><p><b>${esc(p.nm)}</b> começou a bater ponto em ${br(p.adm)} e entrou sozinho na lista${p.funcao==='A DEFINIR'?'. Falta escolher a função':' como '+esc(p.fn)}.</p><button class="btn" data-autook="${esc(p.id)}">${p.funcao==='A DEFINIR'?'Escolher função':'Conferir'}</button></div>`);
  for(const x of unknowns())a.push(`<div class="alert"><p><b>${esc(x.nome)}</b> bateu ponto (${x.dias.map(br).join(', ')}) e não está na lista. Adicionar?</p><button class="btn" data-new="${esc(x.pis)}">Responder</button></div>`);
  for(const x of lowDays())a.push(`<div class="alert"><p><b>${WD[dow(x.iso)].toLowerCase()}, ${br(x.iso)}</b> teve só ${x.n} marcações de ponto. Foi feriado?</p><button class="btn" data-hol="${x.iso}">Foi feriado</button><button class="btn" data-nohol="${x.iso}">Não foi</button></div>`);
  const mi=missing();if(mi.length===1){const x=mi[0];a.push(`<div class="alert"><p><b>${esc(x.p.nm)}</b> (${esc(x.p.fn)}) não bate ponto há ${x.run.length} dias, desde ${br(x.run[0])}${x.last?'. Última vez: '+br(x.last):''}. O que aconteceu?</p><button class="btn" data-miss="${esc(x.p.id)}">Responder</button></div>`)}
  else if(mi.length)a.push(`<div class="alert"><p><b>${mi.length} pessoas</b> pararam de bater ponto e precisam ser classificadas (férias, atestado, afastado, abandono, aviso ou demitido).</p><button class="btn" data-gosit="1">Classificar</button></div>`);
+ const am=atvAlert();if(am)a.unshift(am);
  $('alerts').innerHTML=a.join('')}
 function renderPeople(){const q=norm($('q').value),f=$('pf').value,w=efWeek(),ra=respAuto(),tm={};
  if(w)for(const e of w.equipes||[])for(const g of e.grupos||[])for(const l of g.linhas||[])if(l.pid&&!(w.fora||{})[l.pid])tm[l.pid]=e;
@@ -703,6 +728,14 @@ function nextQuestion(){const u=unknowns();if(u.length)return askNew(u[0].pis);c
 const dlg=$('dlg');
 function open(html){$('dlgb').innerHTML=html;if(!dlg.open)dlg.showModal()}
 function funcOpts(sel){const fs=[...new Set(Object.values(S.P).map(p=>p.funcao).filter(Boolean))].sort();return fs.map(f=>`<option value="${esc(f)}"${f===sel?' selected':''}>${esc(fn(f))}</option>`).join('')}
+const _auto=new Set();
+async function autoAddNew(){if(!S.edit||!db||!(S.ok.P&&S.ok.D&&S.ok.I))return;
+ const tok=s=>new Set(norm(s).split(' ')),sim2=(a,b)=>{const A=tok(a),B=tok(b);let n=0;for(const w of A)if(B.has(w))n++;return n/Math.max(A.size,B.size)};
+ const lastA=Object.keys(S.A).sort().pop(),rh=lastA?S.A[lastA].lista:[];
+ for(const x of unknowns()){if(_auto.has(x.pis)||/^PIS /.test(x.nome))continue;
+  if(Object.values(S.P).some(p=>!p.oculto&&sim2(p.nome,x.nome)>=.75))continue;// parecido com alguém da lista: continua perguntando
+  _auto.add(x.pis);const r=rh.find(r=>sim2(r.nome,x.nome)>=.75);
+  try{await save('pessoas/n'+x.pis,{nome:x.nome.toUpperCase(),funcao:r?.funcao||'A DEFINIR',enc:'',chapa:r?.chapa||'',pis:[x.pis],dem:null,ordem:nextOrd(),adm:x.dias[0],auto:true});say(nm(x.nome)+' bateu ponto e entrou sozinho na lista.')}catch(e){}}}
 function askNew(pis){const x=unknowns().find(u=>u.pis===pis);if(!x)return;
  const cand=Object.values(S.P).map(p=>[p,sim(x.nome,p.nome)]).sort((a,b)=>b[1]-a[1]);pend={kind:'new',x};
  open(`<h3>${esc(x.nome)}</h3><p class="note">Bateu ponto em ${x.dias.map(br).join(', ')} e não está na lista (PIS ${esc(x.pis)}).</p>
@@ -732,6 +765,7 @@ function editPerson(id){const p=id?S.P[id]:{nome:'',funcao:'SERVENTE',enc:'',cha
  <label for="ef">Cargo</label><select id="ef">${funcOpts(p.funcao)}<option value="__novo">Outro cargo…</option></select><input id="efn" class="hidden" placeholder="Nome do cargo">
  <label for="ee">Responsável</label><input id="ee" list="respl" value="${esc(p.enc||'')}">
  <label for="ec">Chapa</label><input id="ec" value="${esc(p.chapa||'')}">
+ <label for="ea">Data de entrada</label><input type="date" id="ea" value="${esc(p.adm||'')}">
  <label for="ed">Data de demissão (vazio se ativo)</label><input type="date" id="ed" value="${esc(p.dem||'')}">
  <label class="chip" style="margin-top:12px"><input type="checkbox" id="eo"${p.oculto?' checked':''}> Excluir da lista (some do painel e das contas)</label>
  <div class="acts"><button class="btn green" id="a-save">Salvar</button><button class="btn ghost" id="a-later">Cancelar</button></div>`);
@@ -762,7 +796,7 @@ dlg.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t|
   else{const sit={tipo:v,desde:$('s1').value||null,ate:$('s2').value||null,obs:$('so').value.trim()};await patch('pessoas/'+p.id,{situacao:sit,alertaOk:last});say(p.nm+': '+sitTxt(sit)+'.')}}
  else if(pend.kind==='edit'&&k==='a-save'){const nome=$('en').value.trim().toUpperCase();if(!nome)return;let f=$('ef').value;if(f==='__novo')f=$('efn').value.trim().toUpperCase();
   const base=pend.id?strip(S.P[pend.id]):{pis:[],ordem:nextOrd()};
-  await save('pessoas/'+(pend.id||'p'+Date.now().toString(36)),{...base,nome,funcao:f,enc:$('ee').value.trim(),chapa:$('ec').value.trim(),dem:$('ed').value||null,oculto:$('eo').checked})}
+  const{auto:_a,...base2}=base;await save('pessoas/'+(pend.id||'p'+Date.now().toString(36)),{...base2,nome,funcao:f,enc:$('ee').value.trim(),chapa:$('ec').value.trim(),adm:$('ea').value||null,dem:$('ed').value||null,oculto:$('eo').checked})}
  else return;
  }catch(e){return}
  dlg.close();pend=null;nextQuestion()});
@@ -775,7 +809,7 @@ $('file').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.leng
 const dz=$('drop');
 dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
 dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');if($('up').disabled)return;const fs=[...e.dataTransfer.files].filter(f=>/pdf$/i.test(f.name));if(fs.length)handleFiles(fs)});
-for(const t of['grid','sit','ppl','fer','cfg'])$('t-'+t).onclick=()=>{S.tab=t;render()};
+for(const t of['grid','sit','ppl','atv','fer','cfg'])$('t-'+t).onclick=()=>{S.tab=t;render()};
 $('month').onchange=e=>{S.month=e.target.value;render()};$('month2').onchange=e=>{S.month=e.target.value;render()};
 $('area').onchange=()=>painel();$('resp').onchange=()=>painel();
 $('q').oninput=renderPeople;$('rq').oninput=renderRank;$('hq').oninput=renderHe;$('pf').onchange=renderPeople;
@@ -852,14 +886,98 @@ $('xls').onclick=async()=>{if(!dl){say('O download não está disponível aqui.'
  const wb=XU.book_new();XU.book_append_sheet(wb,ws,'Presença '+MES[mo-1]);const out=XLSX.write(wb,{type:'array',bookType:'xlsx'});
  try{await dl.save({filename:`Presença Vista Coqueiral - ${MES[mo-1]} ${y}.xlsx`,data:new Blob([out])})}catch(e){if(e.code!=='declined')say('Não consegui baixar: '+(e.message||e.code))}};
 
+
+// ---------- lista de ativos (mensal) ----------
+const mesNome=m=>MES[+m.slice(5)-1]+'/'+m.slice(0,4);
+function diaUtil1(m){const d=new Date(+m.slice(0,4),+m.slice(5)-1,1);while([0,6].includes(d.getDay())||hol(isoOf(d)))d.setDate(d.getDate()+1);return isoOf(d)}
+const mPrev=m=>{const d=new Date(+m.slice(0,4),+m.slice(5)-2,1);return isoOf(d).slice(0,7)};
+const atvKey=r=>String(r.chapa||'')||norm(r.nome);
+function atvDiff(a,b){// a = lista anterior, b = nova
+ const ka=new Map((a||[]).map(r=>[atvKey(r),r])),kb=new Map((b||[]).map(r=>[atvKey(r),r]));
+ const ent=[...kb].filter(([k])=>!ka.has(k)).map(x=>x[1]),sai=[...ka].filter(([k])=>!kb.has(k)).map(x=>x[1]);
+ const mud=[...kb].filter(([k,r])=>ka.has(k)&&ka.get(k).funcao!==r.funcao).map(([k,r])=>({...r,de:ka.get(k).funcao}));return{ent,sai,mud}}
+const atvCat=r=>(S.C.indiretos||[]).includes(r.funcao)?'I':'D';
+function atvMatch(lista,okApp){// liga cada linha da planilha a uma pessoa do app
+ const cad=(S.E||{}).cadastro||{},byMat={},byCh={},byNm={};
+ for(const p of Object.values(S.P)){if(p.oculto)continue;const m=String(cad[p.id]?.mat||'');if(m)byMat[m]=p;if(p.chapa)byCh[String(p.chapa)]=p;byNm[norm(p.nome)]=p}
+ const tok=s=>new Set(norm(s).split(' ')),sim=(a,b)=>{const A=tok(a),B=tok(b);let n=0;for(const w of A)if(B.has(w))n++;return n/Math.max(A.size,B.size)};
+ const used=new Set(),res=lista.map(r=>{const ok=q=>q&&sim(q.nome,r.nome)>=.5?q:null,p=byNm[norm(r.nome)]||ok(byCh[r.chapa])||ok(byMat[r.chapa]);if(p&&!used.has(p.id)){used.add(p.id);return{r,p}}return{r,p:null}});
+ for(const x of res){if(x.p)continue;let best=0,bp=null;for(const q of Object.values(S.P)){if(q.oculto||used.has(q.id))continue;const v=sim(q.nome,x.r.nome);if(v>best&&v>=.75){best=v;bp=q}}if(bp){used.add(bp.id);x.p=bp}}
+ const fora=Object.values(S.P).filter(p=>!p.oculto&&!used.has(p.id)&&!saiu(p)&&!p.dem&&!(okApp||[]).includes(p.id));
+ return{novos:res.filter(x=>!x.p).map(x=>x.r),fora,ligados:res.filter(x=>x.p)}}
+function atvAlert(){const m=today.slice(0,7),u=diaUtil1(m);if(S.A[m]||today<u||!S.ok.P)return'';
+ return`<div class="alert"><p><b>Lista de ativos de ${mesNome(m)}</b> ainda não foi enviada. O prazo era o 1º dia útil (${br(u)}).</p><button class="btn" data-goatv="1">Enviar agora</button></div>`}
+function renderAtv(){const m=today.slice(0,7),u=diaUtil1(m),cur=S.A[m],ms=Object.keys(S.A).sort().reverse();
+ if(cur){const r=cur.resumo||{};$('atvst').innerHTML=`<div class="card ok"><b class="big">${r.total??cur.lista.length}</b><div class="g"><b>ativos na lista de ${mesNome(m)}</b><br><small>enviada em ${br(cur.enviado.slice(0,10))}/${cur.enviado.slice(0,4)} às ${cur.enviado.slice(11,16)}${cur.por?' por '+esc(cur.por):''} · ${r.D??'–'} diretos e ${r.I??'–'} indiretos${r.aviso?' · '+r.aviso+' em aviso':''}</small></div></div>`}
+ else $('atvst').innerHTML=`<div class="card pend"><b class="big">!</b><div class="g"><b>A lista de ${mesNome(m)} ainda não foi enviada</b><br><small>${today<u?'Prazo: 1º dia útil, '+br(u)+'.':'O prazo era '+br(u)+'. Envie assim que puder.'}</small></div></div>`;
+ const mx=Math.max(1,...ms.map(k=>S.A[k].resumo?.total||S.A[k].lista.length));
+ $('atvh').innerHTML=ms.length?`<div class="ahl">${ms.map(k=>{const x=S.A[k],r=x.resumo||{},t=r.total??x.lista.length,pv=S.A[mPrev(k)],d=pv?atvDiff(pv.lista,x.lista):null,env=x.enviado.slice(0,10),no=env<=diaUtil1(k);
+  return`<div class="ar"><div class="am"><b>${mesNome(k)}</b><span class="tg ${no?'ok':'at'}">enviada ${br(env)}${no?' · no prazo':' · atrasada'}</span></div><div class="an"><b>${t}</b><span>ativos</span></div><div class="ax"><b>${r.D??'–'}</b> diretos<br><b>${r.I??'–'}</b> indiretos</div><div class="ax">${d?`<span class="up">+${d.ent.length} entraram</span><br><span class="dn">−${d.sai.length} saíram</span>`:'<span class="mu">1ª lista</span>'}</div><div class="ab"><button class="btn ghost" data-atvv="${k}">Ver</button><button class="btn ghost" data-atvx="${k}">Baixar</button></div></div>`}).join('')}</div>`:'<p class="note">Nenhuma lista enviada ainda.</p>';
+ const last=ms[0],ap=last&&S.A[last].aplicado;
+ $('atvdif').innerHTML=ap?`<h3 class="sec">O que a lista de ${mesNome(last)} mudou no app</h3><div class="dl2">${ap.ent.map(n=>`<div class="row"><div class="grow"><b>${esc(nm(n))}</b><br><small>entrou no app</small></div><span class="tg2 up">ENTROU</span></div>`).join('')}${ap.sai.map(([n,d])=>`<div class="row"><div class="grow"><b>${esc(nm(n))}</b><br><small>desligado em ${br(d)}/${d.slice(2,4)}</small></div><span class="tg2 dn">SAIU</span></div>`).join('')}${ap.muda.map(([n,a,b])=>`<div class="row"><div class="grow"><b>${esc(nm(n))}</b><br><small>${a!==b?esc(fn(a))+' → '+esc(fn(b)):'chapa atualizada'}</small></div><span class="tg2">ATUALIZADO</span></div>`).join('')}${!ap.ent.length&&!ap.sai.length&&!ap.muda.length?'<p class="note">Nada mudou: o app já estava igual à lista.</p>':''}</div>`:''}
+const xd=v=>{if(v==null||v==='')return'';if(v instanceof Date)return isoOf(new Date(v.getTime()+v.getTimezoneOffset()*6e4+12*36e5)).slice(0,10);if(typeof v==='number'){const d=new Date(Math.round((v-25569)*864e5));return d.toISOString().slice(0,10)}const t=String(v).trim(),m=t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);if(m)return(m[3].length===2?'20'+m[3]:m[3])+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');return''};
+function atvParse(buf){const wb=XLSX.read(buf,{type:'array',cellDates:true});
+ const names=[...wb.SheetNames].sort((a,b)=>(b.trim().toUpperCase()==='CAD')-(a.trim().toUpperCase()==='CAD'));
+ for(const sn of names){const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null});
+  const hi=rows.findIndex(r=>r&&r.some(v=>norm(v)==='NOME')&&r.some(v=>/^FUN[CÇ][AÃ]O$/i.test(String(v||'').trim())));if(hi<0)continue;
+  const H=rows[hi].map(v=>String(v||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().trim()),c=k=>H.findIndex(h=>h===k||h.startsWith(k));
+  const iN=c('NOME'),iF=c('FUNCAO'),iC=c('CHAPA')>=0?c('CHAPA'):c('MATRICULA'),iA=c('ADMISSAO'),iD=c('DEM'),iS=c('SETOR'),iE=c('ENC');
+  let mes='';for(const r of rows.slice(0,hi))for(const v of r||[]){const m=String(v||'').match(/\b(\d{2})\/(20\d{2})\b/);if(m&&!mes)mes=m[2]+'-'+m[1]}
+  const lista=[],desl=[];for(const r of rows.slice(hi+1)){const nome=String(r[iN]||'').replace(/\s+/g,' ').trim();if(!nome||/^TOTAL/i.test(nome))continue;
+   const dv=iD>=0?r[iD]:null,ds=String(dv??'').replace(/ /g,'').trim(),dd=xd(dv);
+   const x={chapa:String(r[iC]??'').replace(/\.0$/,'').trim(),nome:nome.toUpperCase(),funcao:String(r[iF]||'').replace(/\s+/g,' ').trim().toUpperCase(),adm:iA>=0?xd(r[iA]):'',setor:iS>=0?String(r[iS]||'').trim():'',enc:iE>=0?String(r[iE]||'').trim():''};
+   if(/AVISO/i.test(ds))x.aviso=true;if(dd||/^DEM/i.test(ds)){x.dem=dd;desl.push(x)}else lista.push(x)}
+  return{lista,desl,mes,aba:sn}}
+ throw new Error('Não achei a aba com as colunas NOME e FUNÇÃO.')}
+let atvPend=null;
+$('atvup').onclick=()=>$('atvfile').click();
+$('atvfile').onchange=async()=>{const f=$('atvfile').files[0];$('atvfile').value='';if(!f)return;
+ try{const r=atvParse(await f.arrayBuffer());const cm=today.slice(0,7);r.mes=r.mes&&r.mes>=mPrev(mPrev(cm))&&r.mes<=cm?r.mes:cm;r.arquivo=f.name;atvPend=r;atvPrev()}catch(e){say('Não consegui ler a planilha: '+(e.message||e))}};
+function atvPlan(L,m){const mt=atvMatch(L),mes0=m+'-01',prevEnd=isoOf(new Date(+m.slice(0,4),+m.slice(5)-1,0));
+ const ult=p=>{let u='';for(const d of dayDates())if(status(p,d)==='P')u=d;return u};
+ const sai=mt.fora.map(p=>{const u=ult(p);return{p,dem:u&&u>=mes0?u:(u&&u>prevEnd?u:prevEnd)}});
+ const muda=mt.ligados.filter(({r,p})=>(r.funcao&&r.funcao!==p.funcao)||(r.chapa&&r.chapa!==String(p.chapa||''))).map(({r,p})=>({r,p}));
+ return{ent:mt.novos,sai,muda}}
+function atvPrev(){const r=atvPend,m=r.mesSel||r.mes,pv=S.A[mPrev(m)],d=pv?atvDiff(pv.lista,r.lista):null,D=r.lista.filter(x=>atvCat(x)==='D').length,cm=today.slice(0,7);
+ const opts=[mPrev(cm),cm].map(k=>`<option value="${k}"${k===m?' selected':''}>${mesNome(k)}</option>`).join('');
+ const li=(t,a,f)=>a.length?`<b>${t} (${a.length})</b><ul class="pvl">${a.map(f).join('')}</ul>`:'';
+ pend={kind:'atv'};open(`<h3>Lista de ativos</h3><p class="note" style="margin:0">${esc(r.arquivo)} · aba ${esc(r.aba)}</p>
+ <label for="atvm">Mês da lista</label><select id="atvm">${opts}</select>${S.A[m]?`<p class="note" style="color:#8A4B00">Já existe a lista de ${mesNome(m)} (enviada em ${br(S.A[m].enviado.slice(0,10))}). Salvar troca pela nova; a anterior fica registrada no histórico de envios.</p>`:''}
+ <div class="pv"><div><b>${r.lista.length}</b><span>ativos</span></div><div><b>${D}</b><span>diretos</span></div><div><b>${r.lista.length-D}</b><span>indiretos</span></div><div><b>${r.lista.filter(x=>x.aviso).length}</b><span>em aviso</span></div></div>
+ ${r.desl.length?`<p class="note">${r.desl.length} com data de demissão na planilha não entram como ativos.</p>`:''}
+ ${d?`<p class="note" style="margin-bottom:4px">Comparado com ${mesNome(mPrev(m))}:</p>`+(li('Entraram',d.ent,x=>`<li>${esc(nm(x.nome))} · ${esc(fn(x.funcao))}</li>`)+li('Saíram',d.sai,x=>`<li>${esc(nm(x.nome))} · ${esc(fn(x.funcao))}</li>`)+li('Mudaram de função',d.mud,x=>`<li>${esc(nm(x.nome))}: ${esc(fn(x.de))} → ${esc(fn(x.funcao))}</li>`)||'<p class="note">Sem mudanças.</p>'):'<p class="note">Primeira lista: não há mês anterior para comparar.</p>'}
+ ${(()=>{const pl=atvPlan(r.lista,m);r.plan=pl;return`<div class="appl"><b>O que muda no app ao salvar</b>${li('Entram no app',pl.ent,x=>`<li>${esc(nm(x.nome))} · ${esc(fn(x.funcao))}</li>`)}${li('Saem como desligados',pl.sai,x=>`<li>${esc(x.p.nm)} · ${esc(x.p.fn)} · saída ${br(x.dem)}/${x.dem.slice(2,4)}</li>`)}${li('Função ou chapa atualizada',pl.muda,x=>`<li>${esc(x.p.nm)}: ${x.r.funcao!==x.p.funcao?esc(fn(x.p.funcao))+' → '+esc(fn(x.r.funcao)):''}${x.r.chapa!==String(x.p.chapa||'')?(x.r.funcao!==x.p.funcao?' · ':'')+'chapa '+esc(x.r.chapa):''}</li>`)}${!pl.ent.length&&!pl.sai.length&&!pl.muda.length?'<p class="note">Nada muda: o app já está igual à lista.</p>':''}</div>`})()}
+ <div class="acts"><button class="btn green" id="atvsave">Salvar e atualizar o app</button><button class="btn ghost" id="a-later">Cancelar</button></div>`);
+ $('atvm').onchange=()=>{atvPend.mesSel=$('atvm').value;atvPrev()};
+ $('atvsave').onclick=async()=>{const m=atvPend.mesSel||atvPend.mes,L=atvPend.lista,D=L.filter(x=>atvCat(x)==='D').length,now=new Date(),en=isoOf(now)+'T'+now.toTimeString().slice(0,5),old=S.A[m];
+  const envios=[...(old?.envios||[]),{enviado:en,por:window.SITE_ME||'',total:L.length,arquivo:atvPend.arquivo}];
+  try{const pl=atvPend.plan||atvPlan(L,m);let o=nextOrd();
+   for(const r of pl.ent)await save('pessoas/p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),{pis:[],ordem:o++,nome:r.nome,funcao:r.funcao,enc:'',chapa:r.chapa,dem:null,oculto:false,...(r.adm?{adm:r.adm}:{})});
+   for(const x of pl.sai)await patch('pessoas/'+x.p.id,{dem:x.dem});
+   for(const x of pl.muda)await patch('pessoas/'+x.p.id,{...(x.r.funcao?{funcao:x.r.funcao}:{}),...(x.r.chapa?{chapa:x.r.chapa}:{})});
+   await save('ativos/'+m,{aplicado:{ent:pl.ent.map(r=>r.nome),sai:pl.sai.map(x=>[x.p.nome,x.dem]),muda:pl.muda.map(x=>[x.p.nome,x.p.funcao,x.r.funcao])},mes:m,enviado:en,por:window.SITE_ME||'',arquivo:atvPend.arquivo,lista:L,resumo:{total:L.length,D,I:L.length-D,aviso:L.filter(x=>x.aviso).length},envios});dlg.close();atvPend=null;S.tab='atv';render();say('Lista de '+mesNome(m)+' salva. App atualizado: '+pl.ent.length+' entraram, '+pl.sai.length+' saíram, '+pl.muda.length+' atualizados.')}catch(e){}}}
+function atvView(k){const x=S.A[k];pend={kind:'atv'};open(`<h3>Ativos · ${mesNome(k)}</h3><p class="note" style="margin:0">${x.lista.length} pessoas · enviada em ${br(x.enviado.slice(0,10))}${x.por?' por '+esc(x.por):''}${(x.envios||[]).length>1?' · '+x.envios.length+' envios neste mês':''}</p>
+ <input class="inp" id="atvq" placeholder="Buscar nome ou função" style="width:100%;margin:10px 0">
+ <div class="dl2" id="atvvl" style="max-height:55vh;overflow:auto">${x.lista.map(r=>`<div class="row" data-s="${esc(norm(r.nome+' '+r.funcao))}"><div class="grow"><b>${esc(nm(r.nome))}</b><br><small>${esc(fn(r.funcao))}${r.chapa?' · '+esc(r.chapa):''}${r.aviso?' · em aviso':''} · ${atvCat(r)==='D'?'direto':'indireto'}</small></div></div>`).join('')}</div>
+ <div class="acts"><button class="btn ghost" id="a-later">Fechar</button></div>`);
+ $('atvq').oninput=()=>{const q=norm($('atvq').value);document.querySelectorAll('#atvvl .row').forEach(e=>e.classList.toggle('hidden',!!q&&!e.dataset.s.includes(q)))}}
+async function atvXlsx(k){const x=S.A[k],XU=XLSX.utils,ws=XU.aoa_to_sheet([['VICTA  |  Vista Coqueiral'],['Lista de ativos · '+mesNome(k)+' · enviada em '+br(x.enviado.slice(0,10))+'/'+x.enviado.slice(0,4)],[],['CHAPA','NOME','FUNÇÃO','ADMISSÃO','SETOR','ENC','AVISO','CATEGORIA'],...x.lista.map(r=>[r.chapa,r.nome,r.funcao,r.adm?r.adm.split('-').reverse().join('/'):'',r.setor||'',r.enc||'',r.aviso?'AVISO':'',atvCat(r)==='D'?'DIRETO':'INDIRETO'])]);
+ ws['!cols']=[{wch:10},{wch:42},{wch:30},{wch:12},{wch:10},{wch:14},{wch:8},{wch:11}];const wb=XU.book_new();XU.book_append_sheet(wb,ws,'Ativos');
+ try{await dl.save({filename:`Lista de ativos Vista Coqueiral - ${MES[+k.slice(5)-1]} ${k.slice(0,4)}.xlsx`,data:new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})])})}catch(e){if(e.code!=='declined')say('Não consegui baixar: '+(e.message||e.code))}}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-goatv],[data-atvv],[data-atvx],[data-autook]');if(!t)return;
+ if(t.dataset.autook){editPerson(t.dataset.autook);return}
+ if(t.dataset.goatv){S.tab='atv';render();$('t-atv').scrollIntoView({block:'start'});return}
+ if(t.dataset.atvv)return atvView(t.dataset.atvv);if(t.dataset.atvx)return atvXlsx(t.dataset.atvx);
+});
 // ---------- start ----------
 route();
 (async()=>{dl=await __site.use('downloads');db=await __site.use('db');const us=await __site.use('user');
  S.edit=!!(us&&await us.canEdit());if(window.SITE&&window.SITE_ACC?.trocar_senha){S.edit=false;window.SITE_FORCEPW=true}render();edRender();if(window.SITE_FORCEPW){setLM('nova');$('lmode').classList.add('hidden');$('lforgot').classList.add('hidden');$('lmsg').textContent='Primeiro acesso: crie a sua própria senha para continuar.'}else if(window.SITE&&!S.edit&&window.SITE_ME){if(window.SITE_ACC?.efetivo)$('lmsg').innerHTML='Você entrou como '+esc(window.SITE_ME)+'. Seu acesso é para montar o efetivo: <a href="efetivo.html" style="color:#00512A;font-weight:700">abrir o Efetivo semanal</a>.';else $('lmsg').textContent='Você entrou como '+window.SITE_ME+', mas esse e-mail não tem acesso para lançar.'}
  if(!db){$('sub').textContent='Não consegui abrir os dados. Abra a página com sua conta do Claude.';return}
  const tm=setTimeout(()=>{if(!(S.ok.P&&S.ok.D))say('Os dados estão demorando para chegar. Verifique a conexão.')},10000);
- const sub=(col,key,fn)=>db.collection(col).onSnapshot(s=>{fn(s);if(!s.metadata.fromCache)S.ok[key]=1;if(S.ok.P&&S.ok.D){clearTimeout(tm);if($('status').textContent.startsWith('Os dados'))say('')}if(!dlg.open)render();else header()},e=>say('Erro ao ler os dados: '+(e.message||e.code)));
+ const sub=(col,key,fn)=>db.collection(col).onSnapshot(s=>{fn(s);if(!s.metadata.fromCache)S.ok[key]=1;if(S.ok.P&&S.ok.D){clearTimeout(tm);if($('status').textContent.startsWith('Os dados'))say('')}if(!dlg.open)render();else header();autoAddNew()},e=>say('Erro ao ler os dados: '+(e.message||e.code)));
  sub('pessoas','P',s=>{S.P={};for(const d of s.docs){const x=d.data();S.P[d.id]={...x,id:d.id,nm:nm(x.nome),fn:fn(x.funcao)}}});
+ sub('ativos','A',s=>{S.A={};for(const d of s.docs)S.A[d.id]=d.data()});
  sub('efetivo','E',s=>{S.E={};for(const d of s.docs)S.E[d.id]=d.data()});
  sub('dias','D',s=>{S.D={};for(const d of s.docs)S.D[d.id]=d.data()});
  sub('ignorados','I',s=>{S.I={};for(const d of s.docs)S.I[d.id]=d.data()});

@@ -238,6 +238,7 @@ nav a[aria-current=page],nav a[aria-current=page]:hover{background:var(--lime);c
 }
 
 /* ===== blocos de números ===== */
+.peq{display:block;font-size:12.5px;color:var(--mut);margin-bottom:3px;line-height:1.35}.peq b{color:light-dark(#00512A,#9fe0b4);font-weight:700}.peq.z{font-style:italic}
 .eqh{margin-top:14px}.eqh h3{font-size:16px;margin:0 0 6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.eqh h3 small{font-weight:500;color:var(--mut);font-size:12px}
 .eqh details{border-bottom:1px solid var(--line)}.eqh summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 5.2em minmax(50px,24%) 5.6em;gap:10px;align-items:center;padding:8px 2px;font-size:14px}.eqh summary::-webkit-details-marker{display:none}
 .eqh summary b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eqh summary b::before{content:'▸';display:inline-block;width:14px;color:var(--mut);transition:transform .15s}.eqh details[open] summary b::before{transform:rotate(90deg)}
@@ -531,9 +532,9 @@ function respAuto(){const w=efWeek(),m={};if(!w)return m;const fo=w.fora||{};
  for(const e of w.equipes||[]){const rs=(e.resp||[]).filter(r=>r&&r[0]),F=r=>norm(r[1]||'');
   const enc=rs.filter(r=>/ENCARREG/.test(F(r))&&!/GERAL/.test(F(r))),top=rs.filter(r=>/MESTRE|ENCARREGADO GERAL|SUPERVIS/.test(F(r)));
   for(const g of e.grupos||[])for(const l of g.linhas||[]){if(!l.pid||fo[l.pid])continue;const me=norm((S.P[l.pid]||{}).nome||'');
-   const pick=[...enc,...top,...rs].find(r=>norm(r[0])!==me);if(pick)m[l.pid]={n:nm(pick[0]),eq:e.nome}}}
+   const pick=[...enc,...top,...rs].find(r=>norm(r[0])!==me);m[l.pid]={n:pick?nm(pick[0]):'',eq:e.nome,sv:g.nome}}}
  return m}
-const people=()=>{const ra=respAuto();return Object.values(S.P).map(p=>ra[p.id]?{...p,enc:ra[p.id].n,encAuto:ra[p.id].eq}:p).sort((a,b)=>(a.ordem??999)-(b.ordem??999)||a.nome.localeCompare(b.nome))};
+const people=()=>{const ra=respAuto();return Object.values(S.P).map(p=>ra[p.id]?.n?{...p,enc:ra[p.id].n,encAuto:ra[p.id].eq}:p).sort((a,b)=>(a.ordem??999)-(b.ordem??999)||a.nome.localeCompare(b.nome))};
 const cat=p=>(S.C.indiretos||[]).includes(p.funcao)?'I':'D';
 const AREA={D:'Direta',I:'Indireta'};
 const SITC=['FE','AT','AF','AB','FO'];
@@ -713,9 +714,9 @@ function renderPeople(){const q=norm($('q').value),f=$('pf').value,w=efWeek(),ra
   if(d.length)G.push(['Diretos','De A a Z · o responsável vem do efetivo da semana; quem não está numa equipe tem o campo para escrever',d]);
   if(i.length)G.push(['Indiretos','De A a Z · escritório, encarregados e supervisão',i])}
  const row=p=>{const au=ra[p.id];return`<div class="pr"><div class="pn"><b>${esc(p.nm)}</b>${sitTag(p)}<small>${esc(p.fn||'Sem cargo')}${p.chapa?' · '+esc(p.chapa):''}${semPonto(p)?' · não bate ponto (não conta falta)':(p.pis||[]).length?'':' · sem ponto'}${saiu(p)?(!p.dem&&transf(p)?' · transferido em '+br(p.situacao.desde):' · saiu '+br(fim(p))+(p.dem?'':' (fim do aviso)')):''}${p.oculto?' · excluído':''}</small></div>
- <div class="pe">${S.P[p.id]._rq?`<span class="pa rq">Responsável da equipe ${esc(nm(tm[p.id].nome))}</span>`:au?`<span class="pa" title="Vem do efetivo da semana">${esc(au.n)}</span>`:`<input class="inp" list="respl" placeholder="Responsável" aria-label="Responsável de ${esc(p.nm)}" data-resp="${esc(p.id)}" value="${esc(p.enc||'')}">`}</div>
+ <div class="pe">${S.P[p.id]._rq?`<span class="pa rq">Responsável da equipe ${esc(nm(tm[p.id].nome))}</span>`:au?`<span class="peq" title="Vem do efetivo da semana"><b>${esc(cap(au.eq))}</b> · ${esc(cap(au.sv||''))}</span>${au.n?`<span class="pa" title="Vem do efetivo da semana">${esc(au.n)}</span>`:`<input class="inp" list="respl" placeholder="Responsável" aria-label="Responsável de ${esc(p.nm)}" data-resp="${esc(p.id)}" value="${esc(p.enc||'')}">`}`:`<span class="peq z">Sem equipe no efetivo da semana</span><input class="inp" list="respl" placeholder="Responsável" aria-label="Responsável de ${esc(p.nm)}" data-resp="${esc(p.id)}" value="${esc(p.enc||'')}">`}</div>
  <div class="pb"><button class="btn ghost" data-av="${esc(p.id)}">Situação</button><button class="btn ghost" data-edit="${esc(p.id)}">Editar</button></div></div>`};
- $('ppl').innerHTML=G.length?G.map(([t,sub,l,eq])=>`<details class="pg" open><summary><span class="pt">${esc(t)}</span><span class="pc">${l.length}</span><small>${esc(sub)}</small></summary><div class="ph"><span>Nome · função</span><span>Responsável</span><span></span></div>${l.sort(ord).map(row).join('')}</details>`).join(''):'<p class="note">Ninguém encontrado.</p>';
+ $('ppl').innerHTML=G.length?G.map(([t,sub,l,eq])=>`<details class="pg" open><summary><span class="pt">${esc(t)}</span><span class="pc">${l.length}</span><small>${esc(sub)}</small></summary><div class="ph"><span>Nome · função</span><span>Equipe · serviço · responsável</span><span></span></div>${l.sort(ord).map(row).join('')}</details>`).join(''):'<p class="note">Ninguém encontrado.</p>';
  const ig=Object.entries(S.I);$('ign').innerHTML=ig.map(([k,v])=>`<div class="row"><div class="grow"><b>${esc(v.nome)}</b><br><small>PIS ${esc(k)}</small></div><button class="btn ghost" data-unign="${esc(k)}">Perguntar de novo</button></div>`).join('')||'<p class="note">Ninguém.</p>'}
 function renderSit(){const m=missing();
  $('sit0').innerHTML=m.map(x=>`<div class="row"><div class="grow"><b>${esc(x.p.nm)}</b><br><small>${esc(x.p.fn)} · sem ponto há ${x.run.length} dias, desde ${br(x.run[0])}${x.last?' · última presença '+br(x.last):''}</small></div><button class="btn green" data-av="${esc(x.p.id)}">Classificar</button></div>`).join('')||'<p class="note">Ninguém sem classificar.</p>';

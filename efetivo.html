@@ -177,6 +177,25 @@ body.ro .kebab,body.ro .mvb,body.ro .addrow,body.ro .madd,body.ro [data-a=gd],bo
  .pt td.c{text-align:center}.pt .va{font-weight:700}.pt tr.vg td{background:#FFE699!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .foot{display:flex;gap:14px;margin-top:6px;align-items:flex-start}.foot table{width:auto}.foot td,.foot th{font-size:8.5px}
 }
+
+.qt.apm{display:none}.qc .who b{font-weight:600;color:var(--ink,#222)}.qc .who i{font-style:normal}
+.mgrp .gname textarea{font:inherit;font-weight:700;color:var(--onlime);background:transparent;border:1px solid transparent;border-radius:6px;padding:4px 6px;flex:1;min-width:0;text-transform:uppercase;font-size:12.5px;letter-spacing:.02em;line-height:1.35;resize:none;overflow:hidden;word-break:break-word;display:block}
+.mgrp .gname textarea:focus{border-color:#B9C77E;background:#fff;outline:0}.ro .gname textarea{pointer-events:none}
+@media (max-width:760px){
+ .qt.ap{display:none}.qt.apm{display:table;table-layout:fixed}.qt.apm col,.qt.apm th:nth-child(2),.qt.apm th:nth-child(3){width:58px}.qt.apm th:first-child{width:auto}
+ .qt.apm td.l{white-space:normal;word-break:break-word;line-height:1.3}.qt.apm td.n{width:58px}
+ .qt.fu{table-layout:fixed}.qt.fu th:nth-child(2),.qt.fu th:nth-child(3){width:58px}.qt.fu td{white-space:normal;word-break:break-word;line-height:1.3;text-align:left}.qt.fu td.n{text-align:center}
+ .qt th,.qt td{font-size:12px!important}.qt caption{font-size:12.5px}
+ .qc .who{display:flex!important;flex-direction:column;align-items:stretch;text-align:left!important;gap:6px;margin-top:8px!important}
+ .qc .who span{display:block;border-top:1px dashed #E0E0E0;padding-top:6px}.qc .who b{display:block;font-size:13px}.qc .who i{font-size:12px}
+ .qc .qt td:first-child{text-align:left}
+ .hs{grid-template-columns:repeat(auto-fit,minmax(0,1fr))!important}
+ .pc>.nm.fit{white-space:normal;overflow:visible!important;text-overflow:clip!important;line-height:1.3}
+ .eqhead .sp{width:100%;flex-wrap:wrap}.eqhead .sp .btn{flex:1}.eqhead .mvb{width:100%}.eqhead .mvb button{flex:1}
+ details.rd{margin-top:12px}
+ .mchips{flex-wrap:wrap!important;overflow:visible!important}
+ .mgrp .mvb button{width:34px;height:32px}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script>
@@ -320,11 +339,11 @@ function equipe(e){const ds=days(),w=W();let n=0;
  h+=`</tbody></table></div>`;
  // celular: cartões
  h+=`<div class="mlist">`;n=0;
- e.grupos.forEach((g,gi)=>{h+=`<div class="mgrp"><div class="gname"><input value="${esc(g.nome)}" data-a="gn" data-g="${gi}" aria-label="Nome do serviço"><span class="cnt">${g.linhas.length}</span><span class="mvb"><button data-a="gmv" data-g="${gi}" data-d="-1" ${gi?"":"disabled"} aria-label="Subir serviço" title="Subir serviço">↑</button><button data-a="gmv" data-g="${gi}" data-d="1" ${gi<e.grupos.length-1?"":"disabled"} aria-label="Descer serviço" title="Descer serviço">↓</button></span></div></div>`;
+ e.grupos.forEach((g,gi)=>{h+=`<div class="mgrp"><div class="gname"><textarea rows="1" data-a="gn" data-g="${gi}" aria-label="Nome do serviço">${esc(g.nome)}</textarea><span class="cnt">${g.linhas.length}</span><span class="mvb"><button data-a="gmv" data-g="${gi}" data-d="-1" ${gi?"":"disabled"} aria-label="Subir serviço" title="Subir serviço">↑</button><button data-a="gmv" data-g="${gi}" data-d="1" ${gi<e.grupos.length-1?"":"disabled"} aria-label="Descer serviço" title="Descer serviço">↓</button></span></div></div>`;
   g.linhas.forEach((l,li)=>{n++;const k=`data-a="menu" data-g="${gi}" data-l="${li}"`;
    if(l.pid){const p=P[l.pid];h+=`<div class="pc"><div class="nm fit"><span class="no">${n}</span>${esc(cap(p.n))}</div><div class="top2"><div class="sub">${esc(cap(p.f))} · ${esc(p.c)} ${badge(p)}</div><button class="kebab" ${k} aria-label="Ações">⋯</button></div><div class="days">${ds.map((d,i)=>`<div>${DAYS[i]}${dcell(p,d,l,gi,li)}</div>`).join('')}</div>${Object.entries(l.obs||{}).filter(([d])=>ds.includes(d)).sort().map(([d,o])=>`<div class="obsl"><b>${DAYS[ds.indexOf(d)]}</b> ${esc(o)}</div>`).join('')}</div>`}
    else h+=`<div class="pc vaga"><div class="vl"><span class="no">${n}</span><span class="vt"><span class="vtag">A CONTRATAR</span>${esc(cap(l.vaga))}</span><button class="kebab" ${k} aria-label="Ações">⋯</button></div></div>`});
-  const[a,b]=addSelects(gi);h+=`<div class="madd">${a}${b}</div>`});
+  const[a,b]=addSelects(gi);h+=`<div class="madd">${a}${b.replace('+ Vaga a contratar','+ Vaga')}</div>`});
  h+=`</div><div class="add" style="margin-top:14px"><input id="ng" placeholder="Novo serviço (ex.: PINTURA EXTERNA)" style="min-width:260px"><button class="btn g" data-a="ga">Adicionar serviço</button><button class="btn q" data-a="ed" style="margin-left:auto">Apagar equipe</button></div>
  <div class="legend"><span><i class="st P">P</i>presente</span><span><i class="st F">F</i>falta</span><span><i class="st FER">FER</i>feriado</span><span><i class="st D">D</i>desligado</span><span><i class="st FE">FE</i>férias / AT atestado</span></div></div>`;
  const rp=rodape(e),ps=ds.map(d=>{let p=0,f=0;for(const l of rowsOf(e))if(l.pid){const s=st(P[l.pid],d);if(s==='P')p++;if(s==='F')f++}return[p,f]});
@@ -347,13 +366,14 @@ function quadroData(){const w=W(),al=alocados(w),at=ativos();const dir=at.filter
  const si={};for(const[k,p]of at){const x=sitKey(p);if(x)(si[x]??=[]).push(p)}
  return{ap,fn,fs,vg,dir:dir.length,ind:ind.length,tot:at.length,si,nv:Object.values(vg).reduce((a,b)=>a+b,0)}}
 function quadro(){const q=quadroData(),ds=days();const z=n=>n?'':' class="qz"';
+ let apm='',lastM='';for(const[e,g,n,v]of q.ap){if(e!==lastM){lastM=e;apm+=`<tr class="gp"><td colspan="3">${esc(e)}</td></tr>`}apm+=`<tr${z(n+v)}><td class="l">${esc(g)}</td><td class="n">${n}</td><td class="n${v?' cv':''}">${v||''}</td></tr>`}
  let lastE='';const ap=q.ap.map(([e,g,n,v])=>`<tr${z(n+v)}><td>${esc(e)}</td><td class="l">${esc(g)}</td><td class="n">${n}</td><td class="n${v?' cv':''}">${v||''}</td></tr>`).join('');
  const fr1=f=>`<tr><td class="l">${esc(f)}</td><td class="n">${q.fn[f]||0}</td><td class="n${q.vg[f]?' cv':''}">${q.vg[f]||''}</td></tr>`,fD=q.fs.filter(f=>!isI({f})).concat(Object.keys(q.vg).filter(f=>!q.fn[f])).sort(),fI=q.fs.filter(f=>isI({f}));
  const fnr=`<tr class="gp"><td colspan="3">DIRETOS</td></tr>${fD.map(fr1).join('')}<tr class="gp"><td colspan="3">INDIRETOS</td></tr>${fI.map(fr1).join('')}`;
  const nAv=(q.si.av||[]).length;
- const sir=SITK.map(([k,t])=>{const l=q.si[k]||[];return`<tr${z(l.length)}><td><span class="sx ${k}">${t}</span>${l.length?`<span class="who">${l.sort((a,b)=>a.n.localeCompare(b.n)).map(p=>{const s=status(p);return`<span>${esc(cap(p.n))} · ${esc(fnc(p.f))}${s&&s.d?' · até '+br(s.d):''}</span>`}).join('')}</span>`:''}</td><td class="n">${l.length}</td></tr>`}).join('');
+ const sir=SITK.map(([k,t])=>{const l=q.si[k]||[];return`<tr${z(l.length)}><td><span class="sx ${k}">${t}</span>${l.length?`<span class="who">${l.sort((a,b)=>a.n.localeCompare(b.n)).map(p=>{const s=status(p);return`<span><b>${esc(cap(p.n))}</b> <i>${esc(fnc(p.f))}${s&&s.d?' · até '+br(s.d):''}</i></span>`}).join('')}</span>`:''}</td><td class="n">${l.length}</td></tr>`}).join('');
  return`<div class="card"><div class="qhead"><div><h2 style="margin:0">Resumo · apropriação de M.O.</h2><p class="note" style="margin:2px 0 0">Semana ${br(ds[0])} a ${brY(ds[5])} · conta quem está no efetivo (ativos) e as vagas.</p></div><button class="btn" data-a="prq">Imprimir resumo</button></div>
- <div class="qd"><div class="col"><table class="qt ap"><caption>RESUMO DE APROPRIAÇÃO</caption><thead><tr><th>APROPRIAÇÃO</th><th>ATIVIDADE</th><th>TOTAL</th><th>CONTRATAR</th></tr></thead><tbody>${ap}<tr class="qtot"><td colspan="2">TOTAL GERAL</td><td class="n">${q.tot}</td><td class="n">${q.nv||''}</td></tr></tbody></table></div>
+ <div class="qd"><div class="col"><table class="qt ap"><caption>RESUMO DE APROPRIAÇÃO</caption><thead><tr><th>APROPRIAÇÃO</th><th>ATIVIDADE</th><th>TOTAL</th><th>CONTRATAR</th></tr></thead><tbody>${ap}<tr class="qtot"><td colspan="2">TOTAL GERAL</td><td class="n">${q.tot}</td><td class="n">${q.nv||''}</td></tr></tbody></table><table class="qt apm"><caption>RESUMO DE APROPRIAÇÃO</caption><thead><tr><th>ATIVIDADE</th><th>TOTAL</th><th>CONTR.</th></tr></thead><tbody>${apm}<tr class="qtot"><td>TOTAL GERAL</td><td class="n">${q.tot}</td><td class="n">${q.nv||''}</td></tr></tbody></table></div>
  <div class="col"><table class="qt fu"><caption>RESUMO DE FUNCIONÁRIOS</caption><thead><tr><th>FUNÇÃO</th><th>QUANT.</th><th>CONTRATAR</th></tr></thead><tbody>${fnr}<tr class="qtot"><td>TOTAL DE MDO</td><td class="n">${q.tot}</td><td class="n">${q.nv||''}</td></tr></tbody></table>
  </div></div><div class="qc"><table class="qt"><caption>RESUMO DE CUSTO</caption><thead><tr><th>FUNÇÃO</th><th>QUANT.</th></tr></thead><tbody><tr><td>DIRETOS</td><td class="n">${q.dir}</td></tr><tr><td>INDIRETOS</td><td class="n">${q.ind}</td></tr><tr class="qtot"><td>TOTAL GERAL</td><td class="n">${q.tot}</td></tr></tbody></table>
  <table class="qt"><tbody><tr class="qhl"><td>TOTAL DE FUNCIONÁRIOS DIRETOS DA OBRA</td><td class="n">${q.dir}</td></tr><tr class="qhl"><td>TOTAL DE FUNCIONÁRIOS INDIRETOS DA OBRA</td><td class="n">${q.ind}</td></tr><tr class="qhl"><td>TOTAL DE VAGAS A CONTRATAR</td><td class="n">${q.nv}</td></tr><tr class="qhl"><td>TOTAL DE AVISOS</td><td class="n">${nAv}</td></tr></tbody></table>
@@ -398,7 +418,16 @@ function render(){document.body.classList.toggle('ro',!EDIT);$('mk').style.displ
  tabs();header();const m=mob();let h;
  if(m){const t=mobTab();h=t==='resumo'?resumo():t==='sem'?semEquipe():t==='mais'?perm():equipe(curEq())}
  else h=ST.tab==='resumo'?resumo():ST.tab==='sem'?semEquipe():ST.tab==='perm'?perm():equipe(curEq());
- $('main').innerHTML=h;fitAll();save()}
+ $('main').innerHTML=h;fitAll();fitMob();save()}
+// celular: um tamanho de fonte por lista, o maior em que quase todos os textos cabem numa linha; quem não couber quebra linha
+const _cv=document.createElement('canvas').getContext('2d');
+function _tw(e,fs){const cs=getComputedStyle(e);_cv.font=`${cs.fontWeight} ${fs}px ${cs.fontFamily}`;let t=(e.tagName==='TEXTAREA'?e.value:e.textContent).replace(/\s+/g,' ').trim();if(cs.textTransform==='uppercase')t=t.toUpperCase();const ls=parseFloat(cs.letterSpacing)||0;return _cv.measureText(t).width+ls*t.length}
+function fitGroup(sel,min){const es=[...document.querySelectorAll(sel)].filter(e=>e.offsetParent);if(!es.length)return;es.forEach(e=>{e.style.fontSize='';e.style.whiteSpace=''});
+ const base=parseFloat(getComputedStyle(es[0]).fontSize);
+ const need=es.map(e=>{const cs=getComputedStyle(e);const av=e.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-5;const w=_tw(e,base);return w<=av?base:base*av/w});
+ const so=[...need].sort((a,b)=>a-b),f=Math.floor(Math.min(base,Math.max(min,so[Math.floor(so.length*.15)]))*2)/2;
+ es.forEach((e,i)=>{e.style.fontSize=f+'px';e.style.whiteSpace=need[i]>=f-.01?'nowrap':'normal';if(e.tagName==='TEXTAREA'){e.style.height='auto';e.style.height=e.scrollHeight+'px'}})}
+function fitMob(){if(!mob())return;fitGroup('.qt.apm td.l',10.5);fitGroup('.qt.fu td.l',10.5);fitGroup('.qc .qhl td:first-child',10.5);fitGroup('.qc .who b',11.5);fitGroup('.pc>.nm',12);fitGroup('.mgrp .gname textarea',10.5);fitGroup('.qt.apm tr.gp td',11)}
 function fitAll(){for(const sel of ['#main .sheet .fit']){const es=[...document.querySelectorAll(sel)].filter(e=>e.offsetParent);es.forEach(e=>e.style.fontSize='');if(!es.length)continue;let f=parseFloat(getComputedStyle(es[0]).fontSize);let k=0;while(es.some(e=>e.scrollWidth>e.clientWidth+1)&&f>10.5&&k++<20){f-=.5;es.forEach(e=>e.style.fontSize=f+'px')}}}
 function printSheet(list){const ds=days();$('print').innerHTML=list.map(e=>{let n=0;const rp=rodape(e);
  return`<div class="pg"><div class="ph"><div><h3>APROPRIAÇÃO DE MÃO DE OBRA · OBRA VISTA COQUEIRAL</h3><div>MAPA DIÁRIO DE EQUIPES · semana ${br(ds[0])} a ${brY(ds[5])}</div><div class="eq">${esc(e.nome)}</div></div><div class="r">${e.resp.map(r=>`<b>${esc(r[0])}</b> · ${esc(r[1])}`).join('<br>')}</div></div>
@@ -449,8 +478,9 @@ function rename(e){const h=$('main').querySelector('h2[data-a=ren]');const i=doc
  const ok=()=>{e.nome=(i.value.trim()||e.nome).toUpperCase();render()};i.onblur=ok;i.onkeydown=k=>{if(k.key==='Enter')i.blur()}}
 $('tabs').onclick=ev=>{const t=ev.target.closest('button')?.dataset.t;if(!t)return;if(t==='nova')return nova();ST.tab=t;render()};
 $('bnav').onclick=ev=>{const m=ev.target.closest('button')?.dataset.m;if(!m)return;ST.tab=m==='eq'?ST.meq:m==='mais'?'perm':m;render();scrollTo(0,0)};
+$('main').addEventListener('input',ev=>{const t=ev.target;if(t.tagName==='TEXTAREA'&&t.dataset.a==='gn'){t.style.height='auto';t.style.height=t.scrollHeight+'px'}});
 $('main').addEventListener('change',ev=>{const t=ev.target,a=t.dataset.a;if(!a)return;const w=W(),e=curEq(),g=e?.grupos[+t.dataset.g];
- if(a==='gn'){g.nome=t.value.toUpperCase();save();return}
+ if(a==='gn'){g.nome=t.value.replace(/\s*\n\s*/g,' ').trim().toUpperCase()||g.nome;save();return}
  if(a==='ap'&&t.value){g.linhas.push({pid:t.value});toast(cap(P[t.value].n)+' entrou em '+cap(g.nome)+'.')}
  if(a==='av'&&t.value){g.linhas.push({vaga:t.value})}
  if(a==='put'&&t.value){const k=t.dataset.p,v=t.value;if(v==='sem'){setFora(k);toast(cap(P[k].n)+' voltou para sem equipe.')}else if(v.startsWith('sit:')){setFora(k,v.slice(4));toast(cap(P[k].n)+' está em '+SIT[v.slice(4)][1]+' nesta semana.')}else{const[eid,gi]=v.split('|');w.equipes.find(x=>x.id===eid).grupos[+gi].linhas.push({pid:k});setFora(k);toast(cap(P[k].n)+' entrou na equipe.')}}
@@ -484,7 +514,7 @@ $('mk').onclick=()=>{if(!EDIT)return;const ks=Object.keys(ST.semanas).sort(),las
  ST.semanas[nx]=c;ST.atual=nx;render();toast(`Semana de ${br(nx)} montada a partir da anterior.${saiu?` ${saiu} desligado(s) viraram vaga.`:''}`)};
 $('pr').onclick=()=>{const e=W().equipes.find(x=>x.id===ST.tab);if(e)printSheet([e])};
 $('pra').onclick=()=>printSheet(W().equipes);
-let lastM=mob();addEventListener('resize',()=>{if(mob()!==lastM){lastM=mob();render()}else fitAll()});
+let lastM=mob();addEventListener('resize',()=>{if(mob()!==lastM){lastM=mob();render()}else{fitAll();fitMob()}});
 $('acc').onclick=async ev=>{if(EDIT&&window.SITE_LOGOUT){ev.preventDefault();await window.SITE_LOGOUT();location.reload()}};
 render();
 (async()=>{db=await __site.use('db');const us=await __site.use('user');

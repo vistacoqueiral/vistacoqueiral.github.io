@@ -265,7 +265,7 @@ const AH={};function autoHol(y){if(AH[y])return AH[y];const e=easter(y),add=n=>{
  return AH[y]=[[y+'-01-01','Confraternização'],[add(-48),'Carnaval',1],[add(-47),'Carnaval',1],[add(-2),'Sexta-feira Santa'],[y+'-03-19','São José'],[y+'-03-25','Data Magna do Ceará'],[y+'-04-21','Tiradentes'],[y+'-05-01','Dia do Trabalho'],[add(60),'Corpus Christi'],[y+'-08-15','N. Sra. dos Prazeres'],[y+'-10-15','Dia do Município'],[y+'-09-07','Independência'],[y+'-10-12','N. Sra. Aparecida'],[y+'-11-02','Finados'],[y+'-11-15','Proclamação da República'],[y+'-11-20','Consciência Negra'],[y+'-12-08','Imaculada Conceição'],[y+'-12-25','Natal']]}
 function hol(d){const C=RAW.C;const c=(C.feriados||{})[d];if(c)return c;const a=autoHol(+d.slice(0,4)).find(x=>x[0]===d);if(!a)return'';return(a[2]?(C.feriadosOn||[]).includes(d):!(C.feriadosOff||[]).includes(d))?a[1]:''}
 const hasRep=d=>!!RAW.D[d];
-function sitOn(p,d){const s=p.s;if(!(s&&SIT[s.tipo]&&s.tipo!=='aviso'&&(!s.desde||d>=s.desde)&&(!s.ate||d<=s.ate)))return null;if(!s.ate&&s.tipo!=='transferido')for(const x of Object.keys(RAW.D).sort())if((!s.desde||x>s.desde)&&(p.pis||[]).some(q=>(RAW.D[x].marcas||{})[q])){if(d>=x)return null;break}return s}
+function sitOn(p,d){const s=p.s;if(!(s&&SIT[s.tipo]&&s.tipo!=='aviso'&&(!s.desde||d>=s.desde)&&(!s.ate||d<=s.ate)))return null;if(!s.ate&&s.tipo!=='transferido'&&s.tipo!=='abandono')for(const x of Object.keys(RAW.D).sort())if((!s.desde||x>s.desde)&&(p.pis||[]).some(q=>(RAW.D[x].marcas||{})[q])){if(d>=x)return null;break}return s}
 // mesma regra da página de presença: P presente, F falta, D desligado, FER feriado, FE/AT/AF/AB situação
 function st(p,d){const r=RAW.D[d];const man=r&&r.manual&&r.manual[p.id];if(man)return man;const h=hol(d);
  if(!r){if(!h||(p.d&&d>p.d))return'';return'FER'}
@@ -294,7 +294,8 @@ function status(p){const ds=days(),a=ds[0],z=ds[5];
  return null}
 const badge=p=>{const s=status(p);return s?`<span class="badge ${s.k}">${esc(s.t)}${s.d?`<small>até ${br(s.d)}/${s.d.slice(2,4)}</small>`:''}</span>`:''};
 function funcs(){return[...new Set(Object.values(P).map(p=>p.f))].sort()}
-const FORA=()=>W().fora||{},FTIPOS=['ferias','atestado','afastado','abandono'];
+// abandono lançado na folha também fica fora das equipes (não aparece em sem equipe)
+const FORA=()=>{const f={...(W().fora||{})},fim=addD(ST.atual,6);for(const[k,p]of Object.entries(P))if(!f[k]&&p.s&&p.s.tipo==='abandono'&&(!p.s.ate||p.s.ate>=ST.atual)&&(!p.s.desde||p.s.desde<=fim))f[k]='abandono';return f},FTIPOS=['ferias','atestado','afastado','abandono'];
 function setFora(k,t){const w=W();if(t){(w.fora??={})[k]=t}else if(w.fora){delete w.fora[k];if(!Object.keys(w.fora).length)delete w.fora}}
 function alocados(w){const m={};for(const e of w.equipes)for(const g of e.grupos)for(const l of g.linhas)if(l.pid)m[l.pid]={e,g};return m}
 function ativos(){const d0=ST.atual;return Object.entries(P).filter(([k,p])=>!(p.d&&p.d<d0))}

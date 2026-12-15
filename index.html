@@ -238,6 +238,26 @@ nav a[aria-current=page],nav a[aria-current=page]:hover{background:var(--lime);c
 }
 
 /* ===== blocos de números ===== */
+.eqh{margin-top:14px}.eqh h3{font-size:16px;margin:0 0 6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.eqh h3 small{font-weight:500;color:var(--mut);font-size:12px}
+.eqh details{border-bottom:1px solid var(--line)}.eqh summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 5.2em minmax(50px,24%) 5.6em;gap:10px;align-items:center;padding:8px 2px;font-size:14px}.eqh summary::-webkit-details-marker{display:none}
+.eqh summary b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eqh summary b::before{content:'▸';display:inline-block;width:14px;color:var(--mut);transition:transform .15s}.eqh details[open] summary b::before{transform:rotate(90deg)}
+.eqh .vd{font-variant-numeric:tabular-nums;text-align:right;color:var(--mut);font-size:13px}.eqh .vd strong{color:var(--ink);font-size:14px}
+.eqh .fp{justify-self:end;font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:8px 0;background:light-dark(#fde6c4,#4a3510);color:light-dark(#7a3d00,#ffd79a);white-space:nowrap}.eqh .fp.z{background:light-dark(#eef7f0,#163222);color:light-dark(#00512A,#9fe0b4);font-weight:600}
+.eqh .in{padding:0 2px 10px 16px;display:grid;gap:2px}.eqh .in .sv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;font-size:12.5px;color:var(--mut);padding:3px 0}.eqh .in .sv em{font-style:normal;white-space:nowrap;font-variant-numeric:tabular-nums}.eqh .in .sv em b{color:light-dark(#9a4d00,#ffd79a)}.eqh .in .nm{font-size:12.5px;margin-top:4px}
+.eqh .pc{display:none;text-align:right;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;color:light-dark(#00512A,#9fe0b4)}.eqh .tot summary{cursor:default;font-weight:700}.eqh .tot summary b::before{content:''}
+@media(max-width:700px){.eqh summary{grid-template-columns:minmax(0,1fr) 3.6em 2.8em 5.8em;gap:6px}.eqh summary .eqb{display:none}.eqh .pc{display:block}.eqh .fp{justify-self:stretch;text-align:center}}
+.eqf select{min-width:0}.eqg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.eqc{background:var(--card);border:1px solid var(--line);border-radius:18px 0;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.eqc h3{margin:0;font-size:16px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}.eqc h3 small{font-weight:500;color:var(--mut);font-size:12px}
+.eqn{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.eqn div{background:light-dark(#f6f8fa,#17221b);border-radius:10px 0;padding:6px 8px;text-align:center}.eqn b{display:block;font-size:24px;font-variant-numeric:tabular-nums}.eqn span{font-size:11.5px;color:var(--mut)}
+.eqn .ok b{color:light-dark(#00512A,#9fe0b4)}.eqn .fa b{color:light-dark(#9a4d00,#ffd79a)}.eqn .fa.z b{color:var(--mut)}
+.eqb{height:8px;border-radius:4px;background:light-dark(#fde6c4,#4a3510);overflow:hidden}.eqb i{display:block;height:100%;background:var(--cP)}
+.eqx{font-size:12.5px;color:var(--mut)}.eqx b{color:var(--ink);font-weight:600}
+.eqc details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--brand)}.eqs{display:grid;gap:2px;margin-top:6px}.eqs div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;font-size:12.5px;padding:4px 0;border-bottom:1px solid var(--line)}.eqs em{font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}
+.eqt{overflow:auto}.eqt table{width:100%;border-collapse:collapse;font-size:13px}.eqt th{background:light-dark(#f3f5f9,#17221b)!important;font-size:11.5px;color:var(--mut)!important;font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line);text-align:center}.eqt th.l,.eqt td.l{text-align:left}
+.eqt td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center;font-variant-numeric:tabular-nums}.eqt tr.te td{background:light-dark(#eef7f0,#163222);font-weight:700}.eqt tr.sv td.l{padding-left:20px;color:var(--ink)}.eqt tr.tt td{font-weight:700;border-top:2px solid var(--brand)}
+.eqt .fz{color:var(--mut)}.eqt td.fv{font-weight:700}.eqt td.fv span{display:inline-block;min-width:24px;padding:1px 6px;border-radius:6px 0;background:light-dark(#fde6c4,#4a3510);color:light-dark(#7a3d00,#ffd79a)}
+@media(max-width:700px){.eqg{grid-template-columns:1fr}.eqt table{font-size:12px;table-layout:fixed}.eqt th:not(.l),.eqt td:not(.l){width:46px}.eqt td.l{white-space:normal;word-break:break-word}.eqt th,.eqt td{padding:6px 4px}.eqt tr.sv td.l{padding-left:10px}.eqt .hm{display:none}.eqf{display:grid;grid-template-columns:1fr 1fr;gap:8px}}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:4px}
 .tile{background:light-dark(#f6f8fa,#17221b);border:1px solid light-dark(#e8ebef,#223128);border-radius:14px 0;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-height:92px}
 .tile .tl{font-size:12px;font-weight:600;color:var(--mut);letter-spacing:.02em}
@@ -553,6 +573,29 @@ function missing(){const days=realDays(),out=[],lim=+S.C.limite||3,last=days[day
   if(run.length>=lim){let lp=null;for(const iso of days)if(status(p,iso)==='P')lp=iso;out.push({p,run:run.reverse(),last:lp})}}
  return out}
 
+
+const cap=s=>fn(s);
+// ---------- faltas por equipe (mão de obra direta, equipes do efetivo da semana) ----------
+const segIso=iso=>{const d=new Date(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10));d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+function efDe(iso){const ks=Object.keys(S.E||{}).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)).sort();const k=ks.filter(k=>k<=segIso(iso)).pop();return k?{k,w:S.E[k]}:null}
+function eqAgg(iso){const ef=efDe(iso),pm={};for(const p of people())pm[p.id]=p;const out=[],vis=new Set();if(!ef)return{out,ef};const fo=ef.w.fora||{};
+ const one=(pid,o,g)=>{const p=pm[pid];if(!p||p.oculto||cat(p)!=='D')return;vis.add(pid);const s=status(p,iso);if(!s||s==='D'||s==='TR'||s==='FER')return;
+  if(fo[pid]||SITC.includes(s)){o.af++;g.af++;return}o.dev++;g.dev++;if(s==='P'){o.veio++;g.veio++}else if(s==='F'){o.f++;g.f++;o.fl.push(p)}};
+ for(const e of ef.w.equipes||[]){const o={nome:e.nome,dev:0,veio:0,f:0,af:0,vag:0,fl:[],sv:[],resp:(e.resp||[]).filter(r=>r&&r[0]&&/ENCARREG/.test(norm(r[1]||''))&&!/GERAL/.test(norm(r[1]||''))).map(r=>nm(r[0]))};
+  for(const g0 of e.grupos||[]){const g={nome:g0.nome,dev:0,veio:0,f:0,af:0,vag:0};for(const l of g0.linhas||[]){if(l.pid)one(l.pid,o,g);else if(l.vaga){g.vag++;o.vag++}}if(g.dev||g.af||g.vag)o.sv.push(g)}
+  out.push(o)}
+ const sem={nome:'Sem equipe',dev:0,veio:0,f:0,af:0,vag:0,fl:[],sv:[],resp:[],sem:true},sg={nome:'Fora das equipes do efetivo',dev:0,veio:0,f:0,af:0,vag:0};
+ for(const p of people())if(!vis.has(p.id)&&!p.oculto&&cat(p)==='D')one(p.id,sem,sg);if(sem.dev||sem.af){sem.sv.push(sg);out.push(sem)}
+ return{out,ef}}
+function renderEqHoje(iso){const el=$('eqh');if(!el)return;if(!iso||hol(iso)||isComp(iso)){el.innerHTML='';return}
+ const {out,ef}=eqAgg(iso);if(!ef){el.innerHTML='';return}const L=out.filter(o=>o.dev||o.af);if(!L.length){el.innerHTML='';return}
+ const pc=o=>o.dev?Math.round(o.veio/o.dev*100):0,fp=n=>`<span class="fp${n?'':' z'}">${n?n+' falta'+(n>1?'s':''):'completa'}</span>`;
+ const T=L.reduce((a,o)=>({dev:a.dev+o.dev,veio:a.veio+o.veio,f:a.f+o.f}),{dev:0,veio:0,f:0});
+ const sn=p=>{const w=p.nm.split(' '),k=w.slice(1).find(x=>!PART.includes(x.toLowerCase()));return esc(w[0]+(k?' '+k:''))};
+ el.innerHTML=`<div class="eqh"><h3>Por equipe <small>mão de obra direta · vieram / deveriam estar · toque para ver os serviços</small></h3>
+ ${L.map(o=>`<details><summary><b>${esc(cap(o.nome))}</b><span class="vd"><strong>${o.veio}</strong>/${o.dev}</span><span class="eqb" title="${pc(o)}% de presença"><i style="width:${pc(o)}%"></i></span><span class="pc">${pc(o)}%</span>${fp(o.f)}</summary>
+  <div class="in">${o.sem?'':o.sv.filter(g=>g.dev).map(g=>`<div class="sv"><span>${esc(cap(g.nome))}</span><em>${g.veio}/${g.dev}${g.f?` · <b>${g.f} falta${g.f>1?'s':''}</b>`:''}</em></div>`).join('')}${o.fl.length?`<div class="nm">Faltaram: <b>${o.fl.map(sn).join(', ')}</b></div>`:''}${o.af?`<div class="sv"><span>${o.af} afastado${o.af>1?'s':''} (férias, atestado…) fora da conta</span></div>`:''}</div></details>`).join('')}
+ <details class="tot" open><summary><b>Total</b><span class="vd"><strong>${T.veio}</strong>/${T.dev}</span><span class="eqb"><i style="width:${T.dev?Math.round(T.veio/T.dev*100):0}%"></i></span><span class="pc">${T.dev?Math.round(T.veio/T.dev*100):0}%</span>${fp(T.f)}</summary></details></div>`}
 // ---------- tooltip ----------
 const tip=$('tip');
 document.addEventListener('pointerover',e=>{const t=e.target.closest('[data-tip]');if(!t){tip.style.display='none';return}tip.textContent=t.dataset.tip;tip.style.display='block'});
@@ -597,8 +640,9 @@ function painel(){const ds=monthDays(S.month),ps=filtered().filter(p=>inMonth(p,
   const fl=lastRep?ps.filter(p=>status(p,lastRep)==='F').sort((x,y)=>x.nm.localeCompare(y.nm)):[],dd=lastRep&&S.D[lastRep],ar=a==='I'?'indireta':a==='D'?'direta':'total';
   $('areas').innerHTML=`<div class="hd"><h2>Hoje · ${lastRep?WD[dow(lastRep)].toLowerCase()+' '+br(lastRep):'sem relatório'}</h2><span class="pill">Mão de obra ${ar}</span></div>
   <p class="note">Relatório enviado${dd&&dd.emitido?' em '+esc(dd.emitido):''}. Quem chegou depois do envio aparece como falta.</p>
-  <div class="tiles"><div class="tile ok"><span class="tl">Trabalhando</span><b>${hoje}</b><small>de ${act} pessoas</small></div><div class="tile warn"><span class="tl">Faltaram</span><b>${fh}</b><small>no dia</small></div><div class="tile"><span class="tl">Presença</span><b>${act?Math.round(hoje/act*100)+'%':'–'}</b><small>do efetivo</small></div><div class="tile"><span class="tl">Afastados</span><b>${sit}</b><small>${av?av+' em aviso':'férias, atestado, INSS'}</small></div></div>
+  <div class="tiles"><div class="tile ok"><span class="tl">Trabalhando</span><b>${hoje}</b><small>de ${act} pessoas</small></div><div class="tile warn"><span class="tl">Faltaram</span><b>${fh}</b><small>no dia</small></div><div class="tile"><span class="tl">Presença</span><b>${act?Math.round(hoje/act*100)+'%':'–'}</b><small>do efetivo</small></div><div class="tile"><span class="tl">Afastados</span><b>${sit}</b><small>${av?av+' em aviso':'férias, atestado, INSS'}</small></div></div><div id="eqh"></div>
   <h3 class="flh">Quem faltou ${lastRep?'em '+br(lastRep):''} <span class="pill warnp">${fl.length}</span></h3>${fl.length?`<div class="ftab"><table><thead><tr><th class="l">Nome</th><th class="l hm">Função</th><th class="l hm">Responsável</th><th>Faltas no mês</th><th class="hm">Seguidas</th><th>Última presença</th></tr></thead><tbody>${fl.map(p=>{let fm=0,lp='',seq=0,br0=false;for(const d of rep){const x=status(p,d);if(x==='F')fm++;if(x==='P')lp=d}for(let i=rep.length-1;i>=0;i--){const x=status(p,rep[i]);if(x==='F')seq++;else if(x==='P'||SITC.includes(x)||x==='D')break}return`<tr><td class="l"><b>${esc(p.nm)}</b><small class="mo">${esc(p.fn)}</small></td><td class="l hm">${esc(p.fn)}</td><td class="l hm">${esc(p.enc||'–')}</td><td><span class="fc${fm>=3?' hi':''}">${fm}</span></td><td class="hm">${seq}</td><td>${lp?br(lp):'nenhuma'}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="note">Ninguém faltou.</p>'}`;
+  renderEqHoje(lastRep);
   $('areas2').innerHTML=`<div class="hd"><h2>No mês · ${MES[+S.month.slice(5)-1]}</h2><span class="pill">${rep.length} dias com relatório</span></div>
   <div class="tiles"><div class="tile ok"><span class="tl">Presença</span><b>${P+F?Math.round(P/(P+F)*100)+'%':'–'}</b><small>no mês</small></div><div class="tile warn"><span class="tl">Faltas</span><b>${F}</b><small>no mês</small></div><div class="tile"><span class="tl">Média</span><b>${rep.length?(F/rep.length).toFixed(1).replace('.',','):'–'}</b><small>faltas por dia</small></div><div class="tile"><span class="tl">Faltosos</span><b>${ps.filter(p=>rep.some(d=>status(p,d)==='F')).length}</b><small>pessoas com falta</small></div></div>`}
  // chart

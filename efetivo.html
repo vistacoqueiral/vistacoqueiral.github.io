@@ -258,7 +258,7 @@ const fnc=f=>cap(f).replace(/^(Auxiliar|Encarregado|Assistente) /,(m,a)=>FN[a.to
 // ---------- dados ao vivo (mesmo banco do site de presença) ----------
 let P={},IND=new Set(),RAW={P:{},D:{},C:{},E:{}},EDIT=false,db=null,LOADED=false;
 const isI=p=>IND.has(p.f);
-const SIT={ferias:['FE','Férias'],atestado:['AT','Atestado'],afastado:['AF','Afastado'],abandono:['AB','Abandono'],aviso:['','Aviso prévio']};
+const SIT={ferias:['FE','Férias'],atestado:['AT','Atestado'],afastado:['AF','Afastado'],abandono:['AB','Abandono'],aviso:['','Aviso prévio'],transferido:['TR','Transferido']};
 const isoOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;return new Date(y,mo-1,da)}
 const AH={};function autoHol(y){if(AH[y])return AH[y];const e=easter(y),add=n=>{const x=new Date(e);x.setDate(x.getDate()+n);return isoOf(x)};
@@ -271,7 +271,7 @@ function st(p,d){const r=RAW.D[d];const man=r&&r.manual&&r.manual[p.id];if(man)r
  if(!r){if(!h||(p.d&&d>p.d))return'';return'FER'}
  if(p.d&&d>p.d)return'D';if(p.a&&d<p.a)return'';if((p.pis||[]).some(x=>(r.marcas||{})[x]))return'P';const si=sitOn(p,d);if(si)return SIT[si.tipo][0];return h?'FER':'F'}
 function buildP(){const cad=RAW.E.cadastro||{};P={};for(const[k,x]of Object.entries(RAW.P)){if(x.oculto)continue;const c=cad[k]||{};
- P[k]={id:k,n:String(x.nome||'').trim(),f:x.funcao||'',c:String(c.mat||x.chapa||'').replace(/^(None|null|undefined)$/,''),a:c.adm||x.adm||'',d:x.dem||(x.situacao&&x.situacao.tipo==='aviso'?x.situacao.ate:'')||(!(x.situacao&&x.situacao.tipo)?c.aviso:'')||'',dmA:!x.dem,pis:x.pis||[],s:x.situacao||null,av:c.aviso||''}}
+ P[k]={id:k,n:String(x.nome||'').trim(),f:x.funcao||'',c:String(c.mat||x.chapa||'').replace(/^(None|null|undefined)$/,''),a:c.adm||x.adm||'',d:x.dem||(x.situacao&&x.situacao.tipo==='aviso'?x.situacao.ate:'')||(x.situacao&&x.situacao.tipo==='transferido'&&x.situacao.desde?(d=>{const t=new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)-1);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')})(x.situacao.desde):'')||(!(x.situacao&&x.situacao.tipo)?c.aviso:'')||'',dmA:!x.dem,pis:x.pis||[],s:x.situacao||null,av:c.aviso||''}}
  IND=new Set(RAW.C.indiretos||[])}
 const WK=d=>{const x=new Date(d+'T12:00:00Z');const w=(x.getUTCDay()+6)%7;x.setUTCDate(x.getUTCDate()-w);return iso(x)};
 let ST={semanas:{},atual:null,tab:'resumo',meq:null};

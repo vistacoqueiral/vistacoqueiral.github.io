@@ -15,7 +15,7 @@
 --line:light-dark(#E0E0E0,#2a3a30);--brand:#00512A;--head:#003F21;--lime:#42CE02;--onlime:#132B1B;
 --cP:light-dark(#0B7C35,#1E7F41);--cF:light-dark(#E0962A,#CF8C2C);
 --pP:light-dark(#edf7e8,#183a20);--pPi:light-dark(#1d6b2c,#bff0b0);--pF:light-dark(#fbd9a6,#6a4a10);--pFi:light-dark(#7a3d00,#ffe0b0);--page:light-dark(#F3F5F9,#0b120e);--card:light-dark(#ffffff,#121c16);--sh:light-dark(0 1px 2px #1018280f,0 1px 2px #0006);--sh2:light-dark(0 4px 16px #10182812,0 4px 16px #0008);
---pD:light-dark(#e3e3e3,#333);--pDi:light-dark(#555,#bbb);--pX:light-dark(#e3ecf7,#1e2c40);--pXi:light-dark(#1d4b80,#b9d4f5);--pFE:light-dark(#dbe8fb,#1b2f4d);--pFEi:light-dark(#1d4b80,#b9d4f5);--pAT:light-dark(#ece0f8,#35214a);--pATi:light-dark(#5b2a86,#dcc4f5);--pAF:light-dark(#d5f0ee,#143a37);--pAFi:light-dark(#0e5c55,#a9e6df);--pAB:light-dark(#f6d2d2,#4d1a1a);--pABi:light-dark(#8b1a1a,#ffc2c2);--pFO:light-dark(#fbf3c2,#44400f);--pFOi:light-dark(#6b5a00,#f3e48a);--pFER:light-dark(#e8e4f0,#2a2735);--pFERi:light-dark(#4a4560,#cfc8e6);--sun:light-dark(#eef0f2,#1a211c)}
+--pD:light-dark(#e3e3e3,#333);--pDi:light-dark(#555,#bbb);--pX:light-dark(#e3ecf7,#1e2c40);--pXi:light-dark(#1d4b80,#b9d4f5);--pFE:light-dark(#dbe8fb,#1b2f4d);--pFEi:light-dark(#1d4b80,#b9d4f5);--pAT:light-dark(#ece0f8,#35214a);--pATi:light-dark(#5b2a86,#dcc4f5);--pAF:light-dark(#d5f0ee,#143a37);--pAFi:light-dark(#0e5c55,#a9e6df);--pAB:light-dark(#f6d2d2,#4d1a1a);--pABi:light-dark(#8b1a1a,#ffc2c2);--pFO:light-dark(#fbf3c2,#44400f);--pFOi:light-dark(#6b5a00,#f3e48a);--pFER:light-dark(#e8e4f0,#2a2735);--pFERi:light-dark(#4a4560,#cfc8e6);--pTR:light-dark(#dcefe9,#163029);--pTRi:light-dark(#145a4a,#9fdcc9);--sun:light-dark(#eef0f2,#1a211c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Sora,system-ui,sans-serif;overflow-x:clip}
@@ -83,7 +83,7 @@ td.n button{all:unset;cursor:pointer;display:block;max-width:220px;overflow:hidd
 td.c{width:30px;min-width:30px;height:34px;font-weight:700}
 .ed td.c{cursor:pointer}
 td.sun{background:var(--sun)}
-td.P{background:var(--pP);color:var(--pPi)}td.F{background:var(--pF);color:var(--pFi)}td.D{background:var(--pD);color:var(--pDi)}td.X{background:var(--pX);color:var(--pXi)}td.FE{background:var(--pFE);color:var(--pFEi)}td.AT{background:var(--pAT);color:var(--pATi)}td.AF{background:var(--pAF);color:var(--pAFi)}td.AB{background:var(--pAB);color:var(--pABi)}td.FO{background:var(--pFO);color:var(--pFOi)}td.FER{background:var(--pFER);color:var(--pFERi);font-size:10px}thead th.hol{background:#5a5478}
+td.P{background:var(--pP);color:var(--pPi)}td.F{background:var(--pF);color:var(--pFi)}td.D{background:var(--pD);color:var(--pDi)}td.X{background:var(--pX);color:var(--pXi)}td.FE{background:var(--pFE);color:var(--pFEi)}td.AT{background:var(--pAT);color:var(--pATi)}td.AF{background:var(--pAF);color:var(--pAFi)}td.AB{background:var(--pAB);color:var(--pABi)}td.FO{background:var(--pFO);color:var(--pFOi)}td.FER{background:var(--pFER);color:var(--pFERi);font-size:10px}td.TR{background:var(--pTR);color:var(--pTRi)}thead th.hol{background:#5a5478}
 td.man{box-shadow:inset 0 0 0 2px currentColor}
 td.t{padding:0 8px;font-weight:600}td.t:last-child,thead th:last-child{padding-right:14px}
 tfoot td{background:var(--soft);font-weight:700;padding:6px 2px}tfoot td.n{background:var(--soft)}
@@ -273,10 +273,10 @@ nav a[aria-current=page],nav a[aria-current=page]:hover{background:var(--lime);c
  .mstrip i{height:14px;border-radius:2px;background:light-dark(#eef0f3,#1e2b23)}
  .mstrip i.s{background:light-dark(#f7f8fa,#151d18)}
  .mstrip i.P{background:var(--cP)}.mstrip i.F{background:var(--cF)}.mstrip i.D{background:light-dark(#b9bec4,#555)}
- .mstrip i.FE{background:var(--pFEi)}.mstrip i.AT{background:var(--pATi)}.mstrip i.AF{background:var(--pAFi)}.mstrip i.AB{background:var(--pABi)}.mstrip i.FO{background:var(--pFOi)}.mstrip i.FER{background:var(--pFERi)}.mstrip i.X{background:var(--pXi)}
+ .mstrip i.FE{background:var(--pFEi)}.mstrip i.AT{background:var(--pATi)}.mstrip i.AF{background:var(--pAFi)}.mstrip i.AB{background:var(--pABi)}.mstrip i.FO{background:var(--pFOi)}.mstrip i.FER{background:var(--pFERi)}.mstrip i.TR{background:var(--pTRi)}.mstrip i.X{background:var(--pXi)}
  [data-m=lista] .legend{display:none}
  .mleg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;color:var(--mut);margin:0 0 8px}.mleg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
- .mleg i.P{background:var(--cP)}.mleg i.F{background:var(--cF)}.mleg i.D{background:light-dark(#b9bec4,#555)}.mleg i.FE{background:var(--pFEi)}.mleg i.AT{background:var(--pATi)}.mleg i.AF{background:var(--pAFi)}.mleg i.AB{background:var(--pABi)}.mleg i.FER{background:var(--pFERi)}
+ .mleg i.P{background:var(--cP)}.mleg i.F{background:var(--cF)}.mleg i.D{background:light-dark(#b9bec4,#555)}.mleg i.FE{background:var(--pFEi)}.mleg i.AT{background:var(--pATi)}.mleg i.AF{background:var(--pAFi)}.mleg i.AB{background:var(--pABi)}.mleg i.FER{background:var(--pFERi)}.mleg i.TR{background:var(--pTRi)}
 }
 @media(min-width:1280px){#v-painel .grid2,#v-he .grid2{grid-template-columns:1fr 1fr}.chart{height:260px}}
 @media(prefers-reduced-motion:no-preference){.btn{transition:filter .15s}.btn:hover{filter:brightness(1.07)}}
@@ -345,7 +345,7 @@ nav a[aria-current=page],nav a[aria-current=page]:hover{background:var(--lime);c
   <div class="legend">
    <span><i style="background:var(--pP)"></i>P presente</span><span><i style="background:var(--pF)"></i>F falta</span><span><i style="background:var(--pD)"></i>D desligado</span>
    <span><i style="background:var(--pFE)"></i>FE férias</span><span><i style="background:var(--pAT)"></i>AT atestado</span><span><i style="background:var(--pAF)"></i>AF afastado</span>
-   <span><i style="background:var(--pAB)"></i>AB abandono</span><span><i style="background:var(--pFO)"></i>FO folga</span><span><i style="background:var(--pFER)"></i>FER feriado</span>
+   <span><i style="background:var(--pAB)"></i>AB abandono</span><span><i style="background:var(--pFO)"></i>FO folga</span><span><i style="background:var(--pFER)"></i>FER feriado</span><span><i style="background:var(--pTR)"></i>TR transferido</span>
    <span><i style="background:var(--sun)"></i>domingo · em branco = dia sem relatório</span>
   </div>
   </div>
@@ -474,10 +474,12 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const WD=['DOM','SEG','TER','QUA','QUI','SEX','SÁB'];
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const CODES={P:'presente',F:'falta',AT:'atestado',FE:'férias',AF:'afastado',AB:'abandono',FO:'folga'};
-const SIT={ferias:{t:'Férias',c:'FE'},atestado:{t:'Atestado',c:'AT'},afastado:{t:'Afastado (INSS)',c:'AF'},abandono:{t:'Abandono',c:'AB'},aviso:{t:'Aviso prévio',c:''}};
+const SIT={ferias:{t:'Férias',c:'FE'},atestado:{t:'Atestado',c:'AT'},afastado:{t:'Afastado (INSS)',c:'AF'},abandono:{t:'Abandono',c:'AB'},aviso:{t:'Aviso prévio',c:''},transferido:{t:'Transferido',c:'TR'}};
 const sitOn=(p,iso)=>{const s=p.situacao;return s&&SIT[s.tipo]&&(!s.desde||iso>=s.desde)&&(!s.ate||iso<=s.ate)?s:null};
 // fim do vínculo: demissão marcada ou, se não houver, o fim do aviso (situação "aviso" com data final, ou aviso da planilha do efetivo)
-const avisoFim=p=>{const s=p.situacao;if(s&&s.tipo==='aviso')return s.ate||'';if(s&&s.tipo)return'';return((S.E||{}).cadastro||{})[p.id]?.aviso||''};
+const dAnt=iso=>{const d=new Date(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10)-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const transf=p=>p.situacao?.tipo==='transferido'&&p.situacao.desde;
+const avisoFim=p=>{const s=p.situacao;if(s&&s.tipo==='aviso')return s.ate||'';if(transf(p))return dAnt(s.desde);if(s&&s.tipo)return'';return((S.E||{}).cadastro||{})[p.id]?.aviso||''};
 const fim=p=>p.dem||avisoFim(p)||'',saiu=p=>{const f=fim(p);return!!f&&f<today};
 const sitNow=p=>{if(saiu(p)||p.oculto)return null;const d=dayDates().pop()||today;return sitOn(p,d>today?d:today)||sitOn(p,d)};
 const sitTag=p=>{const s=sitNow(p);return s?`<span class="tag">${esc(SIT[s.tipo].t.toUpperCase())}</span>`:''};
@@ -520,7 +522,7 @@ function autoHol(y){if(AH[y])return AH[y];const e=easter(y),add=n=>{const x=new 
 function hol(iso){const c=(S.C.feriados||{})[iso];if(c)return c;const a=autoHol(+iso.slice(0,4)).find(x=>x[0]===iso);if(!a)return'';
  return(a[2]?(S.C.feriadosOn||[]).includes(iso):!(S.C.feriadosOff||[]).includes(iso))?a[1]:''}
 function status(p,iso){const d=S.D[iso];const m=d&&d.manual&&d.manual[p.id];if(m)return m;const h=hol(iso);if(!d){if(!h||(fim(p)&&iso>fim(p)))return'';return'FER'}
- if(fim(p)&&iso>fim(p))return'D';if(p.adm&&iso<p.adm)return'';if(d&&(p.pis||[]).some(x=>(d.marcas||{})[x]))return'P';
+ if(fim(p)&&iso>fim(p))return!p.dem&&transf(p)?'TR':'D';if(p.adm&&iso<p.adm)return'';if(d&&(p.pis||[]).some(x=>(d.marcas||{})[x]))return'P';
  const s=sitOn(p,iso);if(s&&SIT[s.tipo].c)return SIT[s.tipo].c;return h?'FER':'F'}
 const isComp=iso=>(S.C.comp||[]).includes(iso);
 const toM=t=>t?+t.slice(0,2)*60+ +t.slice(3,5):null;
@@ -532,7 +534,7 @@ function worked(p,iso){const m=mark(p,iso);if(!m||!m.s||m.s===m.h)return null;le
 function he(p,iso){const w=worked(p,iso);if(w==null)return null;const J=JOR(iso),h=hol(iso),wd=dow(iso),f=h?null:J.fim[wd],m=mark(p,iso);const ex=f?toM(m.s)-toM(f):w;return{w,ex:ex>J.tol?ex:0,pct:wd===0||h||(wd===6&&+J.sab===100)?100:50}}
 function lowDays(){const out=[];for(const iso of dayDates()){if(dow(iso)===0||hol(iso)||(S.C.naoFeriado||[]).includes(iso))continue;const n=Object.keys(S.D[iso].marcas||{}).length,act=people().filter(p=>active(p,iso)).length;
  if(n<Math.max(10,act*0.35))out.push({iso,n})}return out}
-const cls=s=>['P','F','D','FE','AT','AF','AB','FO','FER'].includes(s)?s:s?'X':'';
+const cls=s=>['P','F','D','FE','AT','AF','AB','FO','FER','TR'].includes(s)?s:s?'X':'';
 function pisMap(){const m={};for(const p of Object.values(S.P))for(const x of p.pis||[])m[x]=p;return m}
 const dayDates=()=>Object.keys(S.D).sort();
 const realDays=()=>dayDates().filter(iso=>dow(iso)!==0&&dow(iso)!==6&&!hol(iso)&&Object.keys(S.D[iso].marcas||{}).length>=10);
@@ -623,7 +625,7 @@ function painel(){const ds=monthDays(S.month),ps=filtered().filter(p=>inMonth(p,
   $('he-f').innerHTML=fl.map(([f,g])=>`<div class="rr"><div><b class="n">${esc(fn(f))}</b><small>${g.n} ${g.n>1?'pessoas':'pessoa'} com hora extra</small></div><span class="tr"><i class="h" style="width:${g.t/mx*100}%"></i></span><span class="v">${fmtH(g.t)}</span></div>`).join('')||'<p class="note">Ninguém fez hora extra.</p>';
   $('he-n').textContent=`${per.length} pessoas com hora extra`}
  const av=ps.filter(p=>sitNow(p));$('avisos').innerHTML=av.map(p=>{const s=sitNow(p);return`<div class="row"><div class="grow"><b>${esc(p.nm)}</b>${sitTag(p)}<br><small>${esc(p.fn)} · ${esc(sitTxt(s))}</small></div></div>`}).join('')||'<p class="note">Ninguém com situação marcada.</p>';
- const de=people().filter(p=>saiu(p)&&fim(p).slice(0,7)===S.month);$('desl').innerHTML=de.map(p=>`<div class="row"><div class="grow"><b>${esc(p.nm)}</b><br><small>${esc(p.fn)} · desligado em ${br(fim(p))}${p.dem?'':' (fim do aviso)'}</small></div></div>`).join('')||'<p class="note">Ninguém desligado neste mês.</p>';
+ const de=people().filter(p=>saiu(p)&&fim(p).slice(0,7)===S.month);$('desl').innerHTML=de.map(p=>`<div class="row"><div class="grow"><b>${esc(p.nm)}</b><br><small>${esc(p.fn)} · ${!p.dem&&transf(p)?'transferido em '+br(p.situacao.desde):'desligado em '+br(fim(p))+(p.dem?'':' (fim do aviso)')}</small></div></div>`).join('')||'<p class="note">Ninguém desligado neste mês.</p>';
  $('lt').textContent='Lista de presença · '+MES[+S.month.slice(5)-1]+' de '+S.month.slice(0,4);$('tables').innerHTML=tables(filtered(),false)}
 function renderRank(){const q=norm($('rq').value),l=(S.rank||[]).filter(x=>!q||norm(x.p.nome+' '+x.p.funcao).includes(q)),mf=Math.max(1,...(S.rank||[]).map(x=>x.f));
  $('rank').innerHTML=l.map((x,i)=>`<div class="rr"><div><b class="n">${i+1}. ${esc(x.p.nm)}</b><small>${esc(x.p.fn)}${x.p.enc?' · '+esc(x.p.enc):''}</small></div><span class="tr"><i style="width:${x.f/mf*100}%"></i></span><span class="v">${x.f} ${x.f===1?'falta':'faltas'}<small><br>em ${x.t} dias</small></span></div>`).join('')||'<p class="note">Ninguém encontrado.</p>'}
@@ -637,7 +639,7 @@ function tables(list,ed){const ds=monthDays(S.month);const a=ed?'':$('area').val
  return['D','I'].filter(x=>!a||x===a).map(x=>{const ps=list.filter(p=>cat(p)===x&&inMonth(p,ds));return`<h3 class="sec">Mão de obra ${AREA[x].toLowerCase()} (${ps.length})</h3><div class="scroll${ed?' ed':' dtab'}">${grid(ps,ds,ed)}</div>${ed?'':mlist(ps,ds)}`}).join('')}
 function mlist(ps,ds){const wk=ds.map(d=>dow(d));
  const head=`<div class="mday">${ds.map((d,i)=>`<i class="${wk[i]===0?'s':''}">${(+d.slice(8))%5===1||i===ds.length-1?+d.slice(8):''}</i>`).join('')}</div>`;
- return`<div class="mtab"><input class="inp mq" placeholder="Buscar nome ou função" aria-label="Buscar na lista"><div class="mleg">${[['P','presente'],['F','falta'],['FE','férias'],['AT','atestado'],['AF','afastado'],['AB','abandono'],['FER','feriado'],['D','desligado']].map(([c,t])=>`<span><i class="${c}"></i>${t}</span>`).join('')}</div>${head}<div class="mrows">${ps.map(p=>{let P=0,F=0;const cells=ds.map((d,i)=>{const st=status(p,d);if(st==='P')P++;if(st==='F')F++;return`<i class="${cls(st)||(wk[i]===0?'s':'')}" data-tip="${esc(WD[wk[i]]+' '+br(d)+': '+(CODES[st]||(st==='FER'?'feriado':st==='D'?'desligado':st||'sem relatório')))}"></i>`}).join('');
+ return`<div class="mtab"><input class="inp mq" placeholder="Buscar nome ou função" aria-label="Buscar na lista"><div class="mleg">${[['P','presente'],['F','falta'],['FE','férias'],['AT','atestado'],['AF','afastado'],['AB','abandono'],['FER','feriado'],['TR','transferido'],['D','desligado']].map(([c,t])=>`<span><i class="${c}"></i>${t}</span>`).join('')}</div>${head}<div class="mrows">${ps.map(p=>{let P=0,F=0;const cells=ds.map((d,i)=>{const st=status(p,d);if(st==='P')P++;if(st==='F')F++;return`<i class="${cls(st)||(wk[i]===0?'s':'')}" data-tip="${esc(WD[wk[i]]+' '+br(d)+': '+(CODES[st]||(st==='FER'?'feriado':st==='D'?'desligado':st||'sem relatório')))}"></i>`}).join('');
   return`<div class="mr" data-q="${esc(norm(p.nome+' '+p.funcao))}"><div class="mh"><div class="mn"><b>${esc(p.nm)}</b>${sitTag(p)}<small>${esc(p.fn)}</small></div><div class="mt"><span class="P">${P} P</span><span class="F">${F} F</span><b>${P+F?Math.round(P/(P+F)*100)+'%':'–'}</b></div></div><div class="mstrip">${cells}</div></div>`}).join('')||'<p class="note">Ninguém aqui.</p>'}</div></div>`}
 function grid(ps,ds,ed){let h='<table><thead><tr><th class="n">Nome</th>'+ds.map(d=>{const h=hol(d);return`<th class="${h?'hol':dow(d)===0?'sun':''}"${h?` data-tip="${esc('Feriado: '+h)}"`:''}>${d.slice(8)}<br>${WD[dow(d)]}</th>`}).join('')+'<th>P</th><th>F</th><th>%</th></tr></thead><tbody>';
  const cP=ds.map(()=>0),cF=ds.map(()=>0);
@@ -652,7 +654,7 @@ function renderAlerts(){const a=[];
  for(const x of unknowns())a.push(`<div class="alert"><p><b>${esc(x.nome)}</b> bateu ponto (${x.dias.map(br).join(', ')}) e não está na lista. Adicionar?</p><button class="btn" data-new="${esc(x.pis)}">Responder</button></div>`);
  for(const x of lowDays())a.push(`<div class="alert"><p><b>${WD[dow(x.iso)].toLowerCase()}, ${br(x.iso)}</b> teve só ${x.n} marcações de ponto. Foi feriado?</p><button class="btn" data-hol="${x.iso}">Foi feriado</button><button class="btn" data-nohol="${x.iso}">Não foi</button></div>`);
  const mi=missing();if(mi.length===1){const x=mi[0];a.push(`<div class="alert"><p><b>${esc(x.p.nm)}</b> (${esc(x.p.fn)}) não bate ponto há ${x.run.length} dias, desde ${br(x.run[0])}${x.last?'. Última vez: '+br(x.last):''}. O que aconteceu?</p><button class="btn" data-miss="${esc(x.p.id)}">Responder</button></div>`)}
- else if(mi.length)a.push(`<div class="alert"><p><b>${mi.length} pessoas</b> pararam de bater ponto e precisam ser classificadas (férias, atestado, afastado, abandono, aviso ou demitido).</p><button class="btn" data-gosit="1">Classificar</button></div>`);
+ else if(mi.length)a.push(`<div class="alert"><p><b>${mi.length} pessoas</b> pararam de bater ponto e precisam ser classificadas (férias, atestado, afastado, abandono, aviso, transferido ou demitido).</p><button class="btn" data-gosit="1">Classificar</button></div>`);
  const am=atvAlert();if(am)a.unshift(am);
  $('alerts').innerHTML=a.join('')}
 function renderPeople(){const q=norm($('q').value),f=$('pf').value,w=efWeek(),ra=respAuto(),tm={};
@@ -663,7 +665,7 @@ function renderPeople(){const q=norm($('q').value),f=$('pf').value,w=efWeek(),ra
  if(f==='desl')G.push(['Desligados e excluídos','',ps]);else{const d=ps.filter(p=>cat(p)==='D'),i=ps.filter(p=>cat(p)==='I');
   if(d.length)G.push(['Diretos','De A a Z · o responsável vem do efetivo da semana; quem não está numa equipe tem o campo para escrever',d]);
   if(i.length)G.push(['Indiretos','De A a Z · escritório, encarregados e supervisão',i])}
- const row=p=>{const au=ra[p.id];return`<div class="pr"><div class="pn"><b>${esc(p.nm)}</b>${sitTag(p)}<small>${esc(p.fn||'Sem cargo')}${p.chapa?' · '+esc(p.chapa):''}${(p.pis||[]).length?'':' · sem ponto'}${saiu(p)?' · saiu '+br(fim(p))+(p.dem?'':' (fim do aviso)'):''}${p.oculto?' · excluído':''}</small></div>
+ const row=p=>{const au=ra[p.id];return`<div class="pr"><div class="pn"><b>${esc(p.nm)}</b>${sitTag(p)}<small>${esc(p.fn||'Sem cargo')}${p.chapa?' · '+esc(p.chapa):''}${(p.pis||[]).length?'':' · sem ponto'}${saiu(p)?(!p.dem&&transf(p)?' · transferido em '+br(p.situacao.desde):' · saiu '+br(fim(p))+(p.dem?'':' (fim do aviso)')):''}${p.oculto?' · excluído':''}</small></div>
  <div class="pe">${S.P[p.id]._rq?`<span class="pa rq">Responsável da equipe ${esc(nm(tm[p.id].nome))}</span>`:au?`<span class="pa" title="Vem do efetivo da semana">${esc(au.n)}</span>`:`<input class="inp" list="respl" placeholder="Responsável" aria-label="Responsável de ${esc(p.nm)}" data-resp="${esc(p.id)}" value="${esc(p.enc||'')}">`}</div>
  <div class="pb"><button class="btn ghost" data-av="${esc(p.id)}">Situação</button><button class="btn ghost" data-edit="${esc(p.id)}">Editar</button></div></div>`};
  $('ppl').innerHTML=G.length?G.map(([t,sub,l,eq])=>`<details class="pg" open><summary><span class="pt">${esc(t)}</span><span class="pc">${l.length}</span><small>${esc(sub)}</small></summary><div class="ph"><span>Nome · função</span><span>Responsável</span><span></span></div>${l.sort(ord).map(row).join('')}</details>`).join(''):'<p class="note">Ninguém encontrado.</p>';
@@ -758,7 +760,7 @@ function askSit(id,x){const p=S.P[id];pend={kind:'sit',p,x};const s=p.situacao||
  <p class="note" id="sn" style="margin-top:12px"></p>
  <div class="acts"><button class="btn green" id="a-sit">Salvar</button><button class="btn ghost" id="a-later">Depois</button></div>`);
  const upd=()=>{const v=$('st').value;$('sd').classList.toggle('hidden',!SIT[v]);$('dd').classList.toggle('hidden',v!=='dem');
-  $('sn').textContent=SIT[v]&&SIT[v].c?`Nos dias desse período sem ponto, a lista mostra ${SIT[v].c} em vez de F.`:v==='aviso'?'O aviso não muda P e F: só aparece marcado.':''};
+  $('s2').closest('#sd').querySelector('label[for=s2]').classList.toggle('hidden',v==='transferido');$('s2').classList.toggle('hidden',v==='transferido');$('sn').textContent=v==='transferido'?'A partir de "Desde" (data da transferência) a pessoa sai do efetivo desta obra: fica TR na lista e não conta falta.':SIT[v]&&SIT[v].c?`Nos dias desse período sem ponto, a lista mostra ${SIT[v].c} em vez de F.`:v==='transferido'?'A partir de "Desde" (data da transferência) a pessoa sai do efetivo desta obra: fica TR na lista e não conta falta. O "Até" não é usado.':v==='aviso'?'O aviso não muda P e F: só aparece marcado.':''};
  $('st').onchange=upd;upd()}
 function editPerson(id){const p=id?S.P[id]:{nome:'',funcao:'SERVENTE',enc:'',chapa:'',dem:'',aviso:''};pend={kind:'edit',id};
  open(`<h3>${id?'Editar pessoa':'Adicionar pessoa'}</h3>
@@ -867,7 +869,7 @@ $('xls').onclick=async()=>{if(!dl){say('O download não está disponível aqui.'
  const ds=monthDays(S.month),[y,mo]=S.month.split('-').map(Number),nd=ds.length,XU=XLSX.utils;
  const ps=filtered().filter(p=>inMonth(p,ds)).sort((a,b)=>cat(a).localeCompare(cat(b)));
  const head=['Área','Chapa','Nome','Função','Responsável',...ds.map(d=>d.slice(8)+'\n'+WD[dow(d)]),'Presenças','Faltas','% presença'];
- const rows=[['VICTA  |  Vista Coqueiral'],[`Lista de presença · ${MES[mo-1]}/${y} · P presente, F falta, D desligado, FE férias, AT atestado, AF afastado, AB abandono, FO folga, FER feriado`],[],head];
+ const rows=[['VICTA  |  Vista Coqueiral'],[`Lista de presença · ${MES[mo-1]}/${y} · P presente, F falta, D desligado, FE férias, AT atestado, AF afastado, AB abandono, FO folga, FER feriado, TR transferido`],[],head];
  for(const p of ps)rows.push(['Mão de obra '+AREA[cat(p)].toLowerCase(),p.chapa||'',p.nm+(sitNow(p)?' ('+SIT[sitNow(p).tipo].t.toUpperCase()+')':''),p.fn,p.enc||'',...ds.map(d=>status(p,d))]);
  const ws=XU.aoa_to_sheet(rows),L=n=>XU.encode_col(n),c0=5,cE=c0+nd-1;
  ps.forEach((p,i)=>{const r=5+i,a=`${L(c0)}${r}:${L(cE)}${r}`;ws[L(cE+1)+r]={t:'n',f:`COUNTIF(${a},"P")`};ws[L(cE+2)+r]={t:'n',f:`COUNTIF(${a},"F")`};ws[L(cE+3)+r]={t:'n',f:`IF((${L(cE+1)}${r}+${L(cE+2)}${r})=0,"",${L(cE+1)}${r}/(${L(cE+1)}${r}+${L(cE+2)}${r}))`,z:'0%'}});
@@ -875,7 +877,7 @@ $('xls').onclick=async()=>{if(!dl){say('O download não está disponível aqui.'
  ds.forEach((d,i)=>{const c=L(c0+i);ws[c+fr]={t:'n',f:`COUNTIF(${c}5:${c}${fr-1},"P")`};ws[c+(fr+1)]={t:'n',f:`COUNTIF(${c}5:${c}${fr-1},"F")`}});
  ws['!ref']=XU.encode_range({s:{r:0,c:0},e:{r:fr,c:cE+3}});
  const fill=h=>({fill:{fgColor:{rgb:h}}}),ln={style:'thin',color:{rgb:'E0E0E0'}},bd={top:ln,bottom:ln,left:ln,right:ln};
- const col={P:['DFF3D3','145C1F'],F:['FDE6C4','8A4B00'],D:['E3E3E3','555555'],FE:['DBE8FB','1D4B80'],AT:['ECE0F8','5B2A86'],AF:['D5F0EE','0E5C55'],AB:['F6D2D2','8B1A1A'],FO:['FBF3C2','6B5A00'],FER:['E8E4F0','4A4560']};
+ const col={P:['DFF3D3','145C1F'],F:['FDE6C4','8A4B00'],D:['E3E3E3','555555'],FE:['DBE8FB','1D4B80'],AT:['ECE0F8','5B2A86'],AF:['D5F0EE','0E5C55'],AB:['F6D2D2','8B1A1A'],FO:['FBF3C2','6B5A00'],FER:['E8E4F0','4A4560'],TR:['DCEFE9','145A4A']};
  for(const k in ws){if(k[0]==='!')continue;const a=XU.decode_cell(k),v=ws[k].v,day=ds[a.c-c0];let s={font:{name:'Calibri',sz:10},border:bd,alignment:{vertical:'center'}};
   if(a.r===0)s={font:{name:'Calibri',sz:14,bold:true,color:{rgb:'00512A'}}};else if(a.r===1)s={font:{name:'Calibri',sz:10,color:{rgb:'484D51'}}};
   else if(a.r===3)s={...s,font:{name:'Calibri',sz:10,bold:true,color:{rgb:'FFFFFF'}},...fill(day&&dow(day)===0?'2F5A43':'00512A'),alignment:{horizontal:'center',vertical:'center',wrapText:true}};

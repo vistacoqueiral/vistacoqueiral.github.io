@@ -785,7 +785,7 @@ const closeMenu=()=>$('menu')?.remove();
 
 dlg.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t||!pend)return;const k=t.id;
  try{
- if(k==='a-later'){dlg.close();pend=null;return}
+ if(k==='a-later'){dlg.close();pend=null;render();return}
  if(pend.kind==='new'){const x=pend.x;
   if(k==='a-add'){await save('pessoas/p'+Date.now().toString(36),{nome:x.nome.toUpperCase(),funcao:$('nf').value,enc:$('ne').value.trim(),chapa:$('nc').value.trim(),pis:[x.pis],dem:null,ordem:nextOrd(),adm:x.dias[0]});say(x.nome+' entrou na lista.')}
   else if(k==='a-same'){const p=S.P[$('ns').value];await patch('pessoas/'+p.id,{pis:[...(p.pis||[]),x.pis]});say(x.nome+' associado a '+p.nome+'.')}
@@ -802,7 +802,7 @@ dlg.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t|
   const{auto:_a,...base2}=base;await save('pessoas/'+(pend.id||'p'+Date.now().toString(36)),{...base2,nome,funcao:f,enc:$('ee').value.trim(),chapa:$('ec').value.trim(),adm:$('ea').value||null,dem:$('ed').value||null,oculto:$('eo').checked})}
  else return;
  }catch(e){return}
- dlg.close();pend=null;nextQuestion()});
+ dlg.close();pend=null;render();nextQuestion()});
 
 // ---------- events ----------
 function route(){const h=location.hash.slice(1);S.page=h==='lancamento'?'lanc':h==='horaextra'?'he':'painel';scrollTo(0,0);render()}

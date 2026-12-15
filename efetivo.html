@@ -265,11 +265,11 @@ const AH={};function autoHol(y){if(AH[y])return AH[y];const e=easter(y),add=n=>{
  return AH[y]=[[y+'-01-01','Confraternização'],[add(-48),'Carnaval',1],[add(-47),'Carnaval',1],[add(-2),'Sexta-feira Santa'],[y+'-03-19','São José'],[y+'-03-25','Data Magna do Ceará'],[y+'-04-21','Tiradentes'],[y+'-05-01','Dia do Trabalho'],[add(60),'Corpus Christi'],[y+'-08-15','N. Sra. dos Prazeres'],[y+'-10-15','Dia do Município'],[y+'-09-07','Independência'],[y+'-10-12','N. Sra. Aparecida'],[y+'-11-02','Finados'],[y+'-11-15','Proclamação da República'],[y+'-11-20','Consciência Negra'],[y+'-12-08','Imaculada Conceição'],[y+'-12-25','Natal']]}
 function hol(d){const C=RAW.C;const c=(C.feriados||{})[d];if(c)return c;const a=autoHol(+d.slice(0,4)).find(x=>x[0]===d);if(!a)return'';return(a[2]?(C.feriadosOn||[]).includes(d):!(C.feriadosOff||[]).includes(d))?a[1]:''}
 const hasRep=d=>!!RAW.D[d];
-function sitOn(p,d){const s=p.s;return s&&SIT[s.tipo]&&s.tipo!=='aviso'&&(!s.desde||d>=s.desde)&&(!s.ate||d<=s.ate)?s:null}
+function sitOn(p,d){const s=p.s;if(!(s&&SIT[s.tipo]&&s.tipo!=='aviso'&&(!s.desde||d>=s.desde)&&(!s.ate||d<=s.ate)))return null;if(!s.ate&&s.tipo!=='transferido')for(const x of Object.keys(RAW.D).sort())if((!s.desde||x>s.desde)&&(p.pis||[]).some(q=>(RAW.D[x].marcas||{})[q])){if(d>=x)return null;break}return s}
 // mesma regra da página de presença: P presente, F falta, D desligado, FER feriado, FE/AT/AF/AB situação
 function st(p,d){const r=RAW.D[d];const man=r&&r.manual&&r.manual[p.id];if(man)return man;const h=hol(d);
  if(!r){if(!h||(p.d&&d>p.d))return'';return'FER'}
- if(p.d&&d>p.d)return'D';if(p.a&&d<p.a)return'';if((p.pis||[]).some(x=>(r.marcas||{})[x]))return'P';const si=sitOn(p,d);if(si)return SIT[si.tipo][0];return h?'FER':'F'}
+ if(p.d&&d>p.d)return'D';if(p.a&&d<p.a)return'';if((p.pis||[]).some(x=>(r.marcas||{})[x]))return'P';const si=sitOn(p,d);if(si)return SIT[si.tipo][0];if(/ESTAGI/i.test(p.f||''))return'';return h?'FER':'F'}
 function buildP(){const cad=RAW.E.cadastro||{};P={};for(const[k,x]of Object.entries(RAW.P)){if(x.oculto)continue;const c=cad[k]||{};
  P[k]={id:k,n:String(x.nome||'').trim(),f:x.funcao||'',c:String(c.mat||x.chapa||'').replace(/^(None|null|undefined)$/,''),a:c.adm||x.adm||'',d:x.dem||(x.situacao&&x.situacao.tipo==='aviso'?x.situacao.ate:'')||(x.situacao&&x.situacao.tipo==='transferido'&&x.situacao.desde?(d=>{const t=new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)-1);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')})(x.situacao.desde):'')||(!(x.situacao&&x.situacao.tipo)?c.aviso:'')||'',dmA:!x.dem,pis:x.pis||[],s:x.situacao||null,av:c.aviso||''}}
  IND=new Set(RAW.C.indiretos||[])}

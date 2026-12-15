@@ -387,7 +387,7 @@ nav a[aria-current=page],nav a[aria-current=page]:hover{background:var(--lime);c
    </div>
    <div id="s-sit" class="hidden">
     <h3 class="sec">Sem classificar</h3><p class="note">Pessoas da lista que pararam de bater ponto. Classifique o que está acontecendo com cada uma.</p><div class="list" id="sit0"></div>
-    <h3 class="sec">Classificados</h3><div class="list" id="sit1"></div>
+    <h3 class="sec">Com situação agora</h3><div class="list" id="sit1"></div>
    </div>
    <div id="s-ppl" class="hidden">
     <div class="bar"><input id="q" class="inp" placeholder="Buscar nome" style="flex:1 1 220px"><select id="pf" aria-label="Filtro"><option value="">Todos</option><option value="D">Diretos</option><option value="I">Indiretos</option><option value="semresp">Sem responsável</option><option value="aviso">Com situação</option><option value="desl">Desligados</option></select><button class="btn green" id="addp">Adicionar pessoa</button></div>
@@ -475,7 +475,9 @@ const WD=['DOM','SEG','TER','QUA','QUI','SEX','SÁB'];
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const CODES={P:'presente',F:'falta',AT:'atestado',FE:'férias',AF:'afastado',AB:'abandono',FO:'folga'};
 const SIT={ferias:{t:'Férias',c:'FE'},atestado:{t:'Atestado',c:'AT'},afastado:{t:'Afastado (INSS)',c:'AF'},abandono:{t:'Abandono',c:'AB'},aviso:{t:'Aviso prévio',c:''},transferido:{t:'Transferido',c:'TR'}};
-const sitOn=(p,iso)=>{const s=p.situacao;return s&&SIT[s.tipo]&&(!s.desde||iso>=s.desde)&&(!s.ate||iso<=s.ate)?s:null};
+// sem data de volta: a situação acaba sozinha no 1º dia em que a pessoa volta a bater ponto
+const volta=p=>{const s=p.situacao;if(!s||s.ate||s.tipo==='aviso'||s.tipo==='transferido')return null;for(const iso of Object.keys(S.D).sort())if((!s.desde||iso>s.desde)&&(p.pis||[]).some(x=>(S.D[iso].marcas||{})[x]))return iso;return null};
+const sitOn=(p,iso)=>{const s=p.situacao;if(!(s&&SIT[s.tipo]&&(!s.desde||iso>=s.desde)&&(!s.ate||iso<=s.ate)))return null;const v=volta(p);return v&&iso>=v?null:s};
 // fim do vínculo: demissão marcada ou, se não houver, o fim do aviso (situação "aviso" com data final, ou aviso da planilha do efetivo)
 const dAnt=iso=>{const d=new Date(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10)-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const transf=p=>p.situacao?.tipo==='transferido'&&p.situacao.desde;
@@ -523,7 +525,8 @@ function hol(iso){const c=(S.C.feriados||{})[iso];if(c)return c;const a=autoHol(
  return(a[2]?(S.C.feriadosOn||[]).includes(iso):!(S.C.feriadosOff||[]).includes(iso))?a[1]:''}
 function status(p,iso){const d=S.D[iso];const m=d&&d.manual&&d.manual[p.id];if(m)return m;const h=hol(iso);if(!d){if(!h||(fim(p)&&iso>fim(p)))return'';return'FER'}
  if(fim(p)&&iso>fim(p))return!p.dem&&transf(p)?'TR':'D';if(p.adm&&iso<p.adm)return'';if(d&&(p.pis||[]).some(x=>(d.marcas||{})[x]))return'P';
- const s=sitOn(p,iso);if(s&&SIT[s.tipo].c)return SIT[s.tipo].c;return h?'FER':'F'}
+ const s=sitOn(p,iso);if(s&&SIT[s.tipo].c)return SIT[s.tipo].c;if(semPonto(p))return'';return h?'FER':'F'}
+const semPonto=p=>/ESTAGI/i.test(p.funcao||p.fn||'');
 const isComp=iso=>(S.C.comp||[]).includes(iso);
 const toM=t=>t?+t.slice(0,2)*60+ +t.slice(3,5):null;
 const fmtH=m=>{m=Math.round(m);return Math.floor(m/60)+'h'+(m%60?pad(m%60):'')};
@@ -665,15 +668,15 @@ function renderPeople(){const q=norm($('q').value),f=$('pf').value,w=efWeek(),ra
  if(f==='desl')G.push(['Desligados e excluídos','',ps]);else{const d=ps.filter(p=>cat(p)==='D'),i=ps.filter(p=>cat(p)==='I');
   if(d.length)G.push(['Diretos','De A a Z · o responsável vem do efetivo da semana; quem não está numa equipe tem o campo para escrever',d]);
   if(i.length)G.push(['Indiretos','De A a Z · escritório, encarregados e supervisão',i])}
- const row=p=>{const au=ra[p.id];return`<div class="pr"><div class="pn"><b>${esc(p.nm)}</b>${sitTag(p)}<small>${esc(p.fn||'Sem cargo')}${p.chapa?' · '+esc(p.chapa):''}${(p.pis||[]).length?'':' · sem ponto'}${saiu(p)?(!p.dem&&transf(p)?' · transferido em '+br(p.situacao.desde):' · saiu '+br(fim(p))+(p.dem?'':' (fim do aviso)')):''}${p.oculto?' · excluído':''}</small></div>
+ const row=p=>{const au=ra[p.id];return`<div class="pr"><div class="pn"><b>${esc(p.nm)}</b>${sitTag(p)}<small>${esc(p.fn||'Sem cargo')}${p.chapa?' · '+esc(p.chapa):''}${semPonto(p)?' · não bate ponto (não conta falta)':(p.pis||[]).length?'':' · sem ponto'}${saiu(p)?(!p.dem&&transf(p)?' · transferido em '+br(p.situacao.desde):' · saiu '+br(fim(p))+(p.dem?'':' (fim do aviso)')):''}${p.oculto?' · excluído':''}</small></div>
  <div class="pe">${S.P[p.id]._rq?`<span class="pa rq">Responsável da equipe ${esc(nm(tm[p.id].nome))}</span>`:au?`<span class="pa" title="Vem do efetivo da semana">${esc(au.n)}</span>`:`<input class="inp" list="respl" placeholder="Responsável" aria-label="Responsável de ${esc(p.nm)}" data-resp="${esc(p.id)}" value="${esc(p.enc||'')}">`}</div>
  <div class="pb"><button class="btn ghost" data-av="${esc(p.id)}">Situação</button><button class="btn ghost" data-edit="${esc(p.id)}">Editar</button></div></div>`};
  $('ppl').innerHTML=G.length?G.map(([t,sub,l,eq])=>`<details class="pg" open><summary><span class="pt">${esc(t)}</span><span class="pc">${l.length}</span><small>${esc(sub)}</small></summary><div class="ph"><span>Nome · função</span><span>Responsável</span><span></span></div>${l.sort(ord).map(row).join('')}</details>`).join(''):'<p class="note">Ninguém encontrado.</p>';
  const ig=Object.entries(S.I);$('ign').innerHTML=ig.map(([k,v])=>`<div class="row"><div class="grow"><b>${esc(v.nome)}</b><br><small>PIS ${esc(k)}</small></div><button class="btn ghost" data-unign="${esc(k)}">Perguntar de novo</button></div>`).join('')||'<p class="note">Ninguém.</p>'}
 function renderSit(){const m=missing();
  $('sit0').innerHTML=m.map(x=>`<div class="row"><div class="grow"><b>${esc(x.p.nm)}</b><br><small>${esc(x.p.fn)} · sem ponto há ${x.run.length} dias, desde ${br(x.run[0])}${x.last?' · última presença '+br(x.last):''}</small></div><button class="btn green" data-av="${esc(x.p.id)}">Classificar</button></div>`).join('')||'<p class="note">Ninguém sem classificar.</p>';
- const c=people().filter(p=>p.situacao&&!saiu(p)&&!p.oculto).sort((a,b)=>a.situacao.tipo.localeCompare(b.situacao.tipo));
- $('sit1').innerHTML=c.map(p=>`<div class="row"><div class="grow"><b>${esc(p.nm)}</b><span class="tag">${esc(SIT[p.situacao.tipo]?.t.toUpperCase()||'')}</span><br><small>${esc(p.fn)} · ${esc(sitTxt(p.situacao))}${sitNow(p)?'':' · encerrado'}</small></div><button class="btn ghost" data-av="${esc(p.id)}">Mudar</button></div>`).join('')||'<p class="note">Ninguém classificado ainda.</p>'}
+ const c=people().filter(p=>p.situacao&&!saiu(p)&&!p.oculto&&(sitNow(p)||(p.situacao.desde||'')>today)).sort((a,b)=>a.situacao.tipo.localeCompare(b.situacao.tipo));
+ $('sit1').innerHTML=c.map(p=>`<div class="row"><div class="grow"><b>${esc(p.nm)}</b><span class="tag">${esc(SIT[p.situacao.tipo]?.t.toUpperCase()||'')}</span><br><small>${esc(p.fn)} · ${esc(sitTxt(p.situacao))}</small></div><button class="btn ghost" data-av="${esc(p.id)}">Mudar</button></div>`).join('')||'<p class="note">Ninguém com situação agora. Quem voltou (passou a data de volta ou voltou a bater ponto) já conta como ativo.</p>'}
 function renderFer(){const y=+S.month.slice(0,4);$('fer-t').textContent='Feriados de '+y;
  const au=autoHol(y).map(([d,n,f])=>({d,n,f,auto:1})),cu=Object.entries(S.C.feriados||{}).filter(([d])=>d.startsWith(y+'-')).map(([d,n])=>({d,n}));
  $('fer').innerHTML=[...au,...cu].sort((a,b)=>a.d.localeCompare(b.d)).map(x=>{const on=!!hol(x.d)&&(!x.auto||!(S.C.feriados||{})[x.d]);return`<div class="row"><div class="grow"><b>${br(x.d)} · ${WD[dow(x.d)].toLowerCase()}</b> ${esc(x.n)}<br><small>${x.auto?(x.f?'Ponto facultativo nacional':'Automático'):'Adicionado por você'}</small></div>
@@ -802,7 +805,7 @@ dlg.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t|
   const{auto:_a,...base2}=base;await save('pessoas/'+(pend.id||'p'+Date.now().toString(36)),{...base2,nome,funcao:f,enc:$('ee').value.trim(),chapa:$('ec').value.trim(),adm:$('ea').value||null,dem:$('ed').value||null,oculto:$('eo').checked})}
  else return;
  }catch(e){return}
- dlg.close();pend=null;render();nextQuestion()});
+ const kd=pend.kind;dlg.close();pend=null;render();if(kd==='new')nextQuestion()});
 
 // ---------- events ----------
 function route(){const h=location.hash.slice(1);S.page=h==='lancamento'?'lanc':h==='horaextra'?'he':'painel';scrollTo(0,0);render()}

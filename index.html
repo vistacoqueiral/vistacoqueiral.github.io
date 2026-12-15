@@ -267,7 +267,9 @@ nav a[aria-current=page],nav a[aria-current=page]:hover{background:var(--lime);c
 .tile.ok{background:light-dark(#eef7f0,#163222);border-color:light-dark(#d5ecdc,#21402c)}.tile.ok b{color:light-dark(#00512A,#9fe0b4)}
 .tile.warn{background:light-dark(#fff4e5,#2e2412);border-color:light-dark(#f6e0bf,#4a3510)}.tile.warn b{color:light-dark(#9a4a00,#ffc27a)}
 #he-k details.how{margin-top:12px}
-@media(max-width:700px){.tiles{grid-template-columns:1fr 1fr;gap:8px}.tile{padding:10px 12px;min-height:80px}.tile b{font-size:24px}.tile .tl{font-size:11.5px}.tile small{font-size:11px}}
+#areas .tiles{grid-template-columns:repeat(5,minmax(0,1fr))}
+.tile.av{background:light-dark(#fbf6dc,#2a2610);border-color:light-dark(#efe3a6,#3d3716)}.tile.av b{color:light-dark(#6b5a00,#f3e08a)}
+@media(max-width:700px){#areas .tiles{grid-template-columns:1fr 1fr}.tile.av{grid-column:1/-1}.tiles{grid-template-columns:1fr 1fr;gap:8px}.tile{padding:10px 12px;min-height:80px}.tile b{font-size:24px}.tile .tl{font-size:11.5px}.tile small{font-size:11px}}
 
 /* ===== listas de ranking ===== */
 .rr{grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"t v" "b b";gap:4px 12px!important;padding:10px 2px!important;align-items:end}
@@ -638,12 +640,12 @@ function painel(){const ds=monthDays(S.month),ps=filtered().filter(p=>inMonth(p,
  // resumo
  {const a=$('area').value;let P=0,F=0,J=0;for(const p of ps)for(const d of rep){const x=status(p,d);if(x==='P')P++;else if(isF(x))F++;else if(SITC.includes(x))J++}
   const hoje=lastRep?ps.filter(p=>status(p,lastRep)==='P').length:0,act=lastRep?ps.filter(p=>active(p,lastRep)).length:ps.length,fh=lastRep?ps.filter(p=>isF(status(p,lastRep))).length:0;
-  const afN=ps.filter(p=>sitNow(p)?.tipo==='afastado').length,atN=ps.filter(p=>sitNow(p)?.tipo==='atestado').length,sit=afN+atN,av=ps.filter(p=>sitNow(p)?.tipo==='aviso').length;
+  const afN=ps.filter(p=>sitNow(p)?.tipo==='afastado').length,atN=ps.filter(p=>sitNow(p)?.tipo==='atestado').length,sit=afN+atN,av=ps.filter(p=>sitNow(p)?.tipo==='aviso').length,avP=ps.filter(p=>sitNow(p)?.tipo==='aviso'&&p.situacao.ate).map(p=>p.situacao.ate).sort()[0]||'';
   $('areas').className='card area '+(a||'D');
   const fl=lastRep?ps.filter(p=>isF(status(p,lastRep))).sort((x,y)=>x.nm.localeCompare(y.nm)):[],dd=lastRep&&S.D[lastRep],ar=a==='I'?'indireta':a==='D'?'direta':'total';
   $('areas').innerHTML=`<div class="hd"><h2>Hoje · ${lastRep?WD[dow(lastRep)].toLowerCase()+' '+br(lastRep):'sem relatório'}</h2><span class="pill">Mão de obra ${ar}</span></div>
   <p class="note">Relatório enviado${dd&&dd.emitido?' em '+esc(dd.emitido):''}. Quem chegou depois do envio aparece como falta.</p>
-  <div class="tiles"><div class="tile ok"><span class="tl">Trabalhando</span><b>${hoje}</b><small>de ${act} pessoas</small></div><div class="tile warn"><span class="tl">Faltaram</span><b>${fh}</b><small>no dia</small></div><div class="tile"><span class="tl">Presença</span><b>${act?Math.round(hoje/act*100)+'%':'–'}</b><small>do efetivo</small></div><div class="tile"><span class="tl">Afastados</span><b>${sit}</b><small>${sit?[atN?atN+' atestado':'',afN?afN+' INSS':''].filter(Boolean).join(' · '):'atestado e INSS'}${av?' · '+av+' em aviso':''}</small></div></div><div id="eqh"></div>
+  <div class="tiles"><div class="tile ok"><span class="tl">Trabalhando</span><b>${hoje}</b><small>de ${act} pessoas</small></div><div class="tile warn"><span class="tl">Faltaram</span><b>${fh}</b><small>no dia</small></div><div class="tile"><span class="tl">Presença</span><b>${act?Math.round(hoje/act*100)+'%':'–'}</b><small>do efetivo</small></div><div class="tile"><span class="tl">Afastados</span><b>${sit}</b><small>${sit?[atN?atN+' atestado':'',afN?afN+' INSS':''].filter(Boolean).join(' · '):'atestado e INSS'}</small></div><div class="tile av"><span class="tl">Em aviso</span><b>${av}</b><small>${avP?'próximo sai '+br(avP):'aviso prévio'}</small></div></div><div id="eqh"></div>
   <h3 class="flh">Quem faltou ${lastRep?'em '+br(lastRep):''} <span class="pill warnp">${fl.length}</span></h3>${fl.length?`<div class="ftab"><table><thead><tr><th class="l">Nome</th><th class="l hm">Função</th><th class="l hm">Responsável</th><th>Faltas no mês</th><th class="hm">Seguidas</th><th>Última presença</th></tr></thead><tbody>${fl.map(p=>{let fm=0,lp='',seq=0,br0=false;for(const d of rep){const x=status(p,d);if(isF(x))fm++;if(x==='P')lp=d}for(let i=rep.length-1;i>=0;i--){const x=status(p,rep[i]);if(isF(x))seq++;else if(x==='P'||SITC.includes(x)||x==='D')break}return`<tr><td class="l"><b>${esc(p.nm)}</b><small class="mo">${esc(p.fn)}</small></td><td class="l hm">${esc(p.fn)}</td><td class="l hm">${esc(p.enc||'–')}</td><td><span class="fc${fm>=3?' hi':''}">${fm}</span></td><td class="hm">${seq}</td><td>${lp?br(lp):'nenhuma'}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="note">Ninguém faltou.</p>'}`;
   renderEqHoje(lastRep);
   $('areas2').innerHTML=`<div class="hd"><h2>No mês · ${MES[+S.month.slice(5)-1]}</h2><span class="pill">${rep.length} dias com relatório</span></div>

@@ -359,7 +359,7 @@ const SITK=[['av','AVISO PRÉVIO'],['fe','FÉRIAS'],['at','ATESTADO'],['af','AFA
 function sitKey(p){const s=status(p);if(!s)return null;if(s.k==='av')return'av';if(s.k==='dm')return'dm';const t=FORA()[p.id]||p.s&&p.s.tipo;return t==='ferias'?'fe':t==='atestado'?'at':t==='afastado'?'af':t==='abandono'?'ab':null}
 function quadroData(){const w=W(),al=alocados(w),at=ativos();const dir=at.filter(([k,p])=>!isI(p)),ind=at.filter(([k,p])=>isI(p));
  const ap=[];for(const e of w.equipes)for(const g of e.grupos)ap.push([e.nome,g.nome,g.linhas.filter(l=>l.pid).length,g.linhas.filter(l=>!l.pid).length]);
- const fo=FORA(),semD=dir.filter(([k])=>!al[k]&&!fo[k]).length;if(semD)ap.push(['SEM EQUIPE','DIRETOS SEM SERVIÇO',semD,0]);
+ const fo=FORA(),rmS=respMap(),semD=dir.filter(([k,p])=>!al[k]&&!fo[k]&&!rmS[nrm(p.n).trim()]).length;if(semD)ap.push(['SEM EQUIPE','DIRETOS SEM SERVIÇO',semD,0]);
  for(const t of FTIPOS){const n=at.filter(([k])=>!al[k]&&fo[k]===t).length;if(n)ap.push(['FORA DE SERVIÇO',SIT[t][1].toUpperCase(),n,0])}
  const ar={};for(const[k,p]of ind)if(!fo[k]||al[k])ar[AREA(p.f)]=(ar[AREA(p.f)]||0)+1;for(const a of['ADMINISTRATIVO','ALMOXARIFE','ENGENHARIA','LÍDER DE EQUIPE','SEGURANÇA DO TRABALHO','OPERACIONAL'])if(ar[a]!=null||a!=='SEGURANÇA DO TRABALHO')ap.push(['INDIRETO',a,ar[a]||0,0]);
  const fn={};for(const[k,p]of at)fn[p.f]=(fn[p.f]||0)+1;const vg={};for(const e of w.equipes)for(const l of rowsOf(e))if(l.vaga)vg[l.vaga]=(vg[l.vaga]||0)+1;
@@ -388,7 +388,7 @@ function printQuadro(){const q=quadroData(),ds=days();const T=(cap,hd,rows,cw)=>
  <table class="pt" style="margin-bottom:6px"><tbody><tr class="g"><td>TOTAL DE FUNCIONÁRIOS DIRETOS DA OBRA</td><td class="c">${q.dir}</td></tr><tr class="g"><td>TOTAL DE FUNCIONÁRIOS INDIRETOS DA OBRA</td><td class="c">${q.ind}</td></tr><tr class="g"><td>TOTAL DE VAGAS A CONTRATAR</td><td class="c">${q.nv}</td></tr><tr class="g"><td>TOTAL DE AVISOS</td><td class="c">${(q.si.av||[]).length}</td></tr></tbody></table></div></div>
  <table class="pt" style="table-layout:auto"><thead><tr><th colspan="3">SITUAÇÃO DO PESSOAL NA SEMANA</th></tr><tr><th style="width:150px">SITUAÇÃO</th><th style="width:50px">QUANT.</th><th>QUEM</th></tr></thead><tbody>${sr}</tbody></table></div>`;setTimeout(()=>print(),60)}
 function resumo(){const w=W(),al=alocados(w),at=ativos(),ds=days();const dir=at.filter(([k,p])=>!isI(p)),ind=at.filter(([k,p])=>isI(p));
- const vagas=w.equipes.flatMap(e=>rowsOf(e).filter(l=>l.vaga)),fo=FORA(),sem=dir.filter(([k])=>!al[k]&&!fo[k]);
+ const vagas=w.equipes.flatMap(e=>rowsOf(e).filter(l=>l.vaga)),fo=FORA(),rmS=respMap(),sem=dir.filter(([k,p])=>!al[k]&&!fo[k]&&!rmS[nrm(p.n).trim()]);
  const last=[...ds].reverse().find(d=>hasRep(d)&&!hol(d));let hp=0,hf=0;if(last)for(const[k,p]of at){const s=st(p,last);if(s==='P')hp++;if(s==='F')hf++}
  let h=`<div class="hero"><div class="hl"><small>Efetivo da semana</small><b>${at.length}</b><div class="split"><span><i class="dot d1"></i>${dir.length} diretos</span><span><i class="dot d2"></i>${ind.length} indiretos</span></div><div class="sbar"><i style="width:${dir.length/at.length*100}%"></i></div></div>
  <div class="hs"><div class="hk"><b>${vagas.length}</b><span>vagas a contratar</span></div><div class="hk r"><b>${sem.length}</b><span>diretos sem equipe</span></div>${last?`<div class="hk"><b>${hp}<small> / ${hp+hf}</small></b><span>presentes em ${br(last)}</span></div>`:''}</div></div>`;

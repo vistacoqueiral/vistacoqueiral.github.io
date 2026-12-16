@@ -502,7 +502,7 @@ const CODES={P:'presente',F:'falta',AT:'atestado',FE:'férias',AF:'afastado',AB:
 const SIT={ferias:{t:'Férias',c:'FE'},atestado:{t:'Atestado',c:'AT'},afastado:{t:'Afastado (INSS)',c:'AF'},abandono:{t:'Abandono',c:'AB'},aviso:{t:'Aviso prévio',c:''},transferido:{t:'Transferido',c:'TR'}};
 // sem data de volta: a situação acaba sozinha no 1º dia em que a pessoa volta a bater ponto
 const volta=p=>{const s=p.situacao;if(!s||s.ate||s.tipo==='aviso'||s.tipo==='transferido'||s.tipo==='abandono')return null;for(const iso of Object.keys(S.D).sort())if((!s.desde||iso>s.desde)&&(p.pis||[]).some(x=>(S.D[iso].marcas||{})[x]))return iso;return null};
-const sitOn=(p,iso)=>{const s=p.situacao;if(!(s&&SIT[s.tipo]&&(!s.desde||iso>=s.desde)&&(!s.ate||iso<=s.ate)))return null;const v=volta(p);return v&&iso>=v?null:s};
+const sitOn=(p,iso)=>{const s=p.situacao;if(!(s&&SIT[s.tipo]&&(!s.desde||iso>=s.desde)&&(!s.ate||iso<=s.ate)))return (p.atestados||[]).find(a=>a.desde&&a.ate&&iso>=a.desde&&iso<=a.ate)?{tipo:'atestado'}:null;const v=volta(p);return v&&iso>=v?null:s};
 // fim do vínculo: demissão marcada ou, se não houver, o fim do aviso (situação "aviso" com data final, ou aviso da planilha do efetivo)
 const dAnt=iso=>{const d=new Date(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10)-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const transf=p=>p.situacao?.tipo==='transferido'&&p.situacao.desde;
@@ -872,6 +872,14 @@ async function atFile(f){if(!f)return;if(f.size>10e6){say('Arquivo grande demais
  try{const pdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name),dados=pdf?await fileB64(f):await imgJpeg(f);
   const r=await window.SITE_ATESTADO({tipo:pdf?'application/pdf':'image/jpeg',dados,hoje:today});if(!pend||pend.kind!=='at')return;atConfirm(r)}
  catch(e){if(pend?.kind==='at')open(`<h3>Não deu para ler</h3><p class="note">${esc(e.message||String(e))}</p><div class="acts"><button class="btn ghost" id="a-later">Fechar</button></div>`)}}
+function atList(p){const l=[...(p.atestados||[])],s=p.situacao;if(s&&s.tipo==='atestado'&&s.desde&&!l.some(a=>a.desde===s.desde&&a.ate===s.ate))l.push({desde:s.desde,ate:s.ate||s.desde});return l}
+function atDup(id,d1,d2){const p=id&&S.P[id];if(!p||!isoOk(d1)||!isoOk(d2))return null;const l=atList(p),ig=l.find(a=>a.desde===d1&&a.ate===d2);if(ig)return{t:'igual',a:ig,p};const ov=l.find(a=>a.desde<=d2&&(a.ate||a.desde)>=d1);if(ov)return{t:'junto',a:ov,p};
+ const s=p.situacao;if(s&&s.tipo!=='atestado'&&sitOn(p,d1)&&SIT[s.tipo])return{t:'outra',s,p};return null}
+function atDupTxt(x){if(!x)return'';const per=a=>a.desde===a.ate?'em '+br(a.desde):'de '+br(a.desde)+' a '+br(a.ate);
+ if(x.t==='igual')return'Atenção: esse atestado parece DUPLICADO. '+x.p.nm+' já tem atestado lançado '+per(x.a)+'.';
+ if(x.t==='junto')return'Atenção: '+x.p.nm+' já tem atestado '+per(x.a)+', que pega parte dessas datas. Confira se não é o mesmo atestado.';
+ return'Atenção: '+x.p.nm+' está como '+SIT[x.s.tipo].t.toLowerCase()+(x.s.desde?' desde '+br(x.s.desde):'')+'. O atestado vai substituir essa situação.'}
+function atWarn(){if(!pend||pend.kind!=='at'||!$('atw'))return;const id=$('atx').value||document.querySelector('[name=atp]:checked')?.value;$('atw').textContent=atDupTxt(atDup(id,$('at1').value,$('at2').value));$('ate').textContent='';pend.dupOk=null;$('a-atok').textContent='Confirmar atestado'}
 function atConfirm(r){const ini=isoOk(r.inicio)?r.inicio:isoOk(r.data_emissao)?r.data_emissao:'',fim=isoOk(r.fim)?r.fim:(ini&&r.dias>0?addDias(ini,r.dias-1):'');
  const ps=people().filter(p=>!p.oculto&&!saiu(p)),sc=ps.map(p=>({p,s:sim(r.nome||'',p.nome||p.nm)})).sort((a,b)=>b.s-a.s),top=sc.filter(x=>x.s>=.45).slice(0,3),pick=top[0]&&top[0].s>=.7?top[0].p.id:'';
  pend={kind:'at',r};
@@ -879,15 +887,16 @@ function atConfirm(r){const ini=isoOk(r.inicio)?r.inicio:isoOk(r.data_emissao)?r
  <label>É essa pessoa?</label><div class="atc">${top.map(x=>`<label><input type="radio" name="atp" value="${esc(x.p.id)}"${x.p.id===pick?' checked':''}><span><b>${esc(x.p.nm)}</b><br><small>${esc(x.p.fn)}${x.p.chapa?' · chapa '+esc(x.p.chapa):''} · ${Math.round(x.s*100)}% parecido</small></span></label>`).join('')||'<p class="note">Ninguém da lista com nome parecido.</p>'}</div>
  <label for="atx">${top.length?'Ou escolha outra pessoa':'Escolha a pessoa'}</label><select id="atx"><option value="">—</option>${[...ps].sort((a,b)=>a.nm.localeCompare(b.nm)).map(p=>`<option value="${esc(p.id)}">${esc(p.nm)} · ${esc(p.fn)}</option>`).join('')}</select>
  <label for="at1">Início do atestado</label><input type="date" id="at1" value="${ini}"><label for="at2">Último dia do atestado</label><input type="date" id="at2" value="${fim}">
- <p class="atd" id="ate" style="background:#FDE6C4;color:#8A4B00" aria-live="polite"></p><div class="acts"><button class="btn green" id="a-atok">Confirmar atestado</button><button class="btn ghost" id="a-later">Cancelar</button></div>`)}
+ <p class="atd" id="atw" style="background:#FBE0DC;color:#8A1F11;font-weight:600" aria-live="polite"></p><p class="atd" id="ate" style="background:#FDE6C4;color:#8A4B00" aria-live="polite"></p><div class="acts"><button class="btn green" id="a-atok">Confirmar atestado</button><button class="btn ghost" id="a-later">Cancelar</button></div>`);atWarn()}
 document.addEventListener('click',e=>{if(e.target.closest('#at-go'))$('at-f').click()});
-document.addEventListener('change',e=>{if(e.target.id==='at-f'){const f=e.target.files[0];e.target.value='';atFile(f)}else if(e.target.id==='atx'&&e.target.value)document.querySelectorAll('[name=atp]').forEach(x=>x.checked=false)});
+document.addEventListener('change',e=>{if(e.target.id==='at-f'){const f=e.target.files[0];e.target.value='';atFile(f)}else if(e.target.id==='atx'&&e.target.value){document.querySelectorAll('[name=atp]').forEach(x=>x.checked=false);atWarn()}else if(e.target.name==='atp'){$('atx').value='';atWarn()}else if(e.target.id==='at1'||e.target.id==='at2')atWarn()});
 dlg.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t||!pend)return;const k=t.id;
  try{
  if(k==='a-later'){dlg.close();pend=null;render();return}
  if(pend.kind==='at'){if(k!=='a-atok')return;const id=$('atx').value||document.querySelector('[name=atp]:checked')?.value,d1=$('at1').value,d2=$('at2').value;
   const er=m=>{$('ate').textContent=m;say(m)};if(!id){er('Marque a pessoa do atestado.');return}if(!isoOk(d1)||!isoOk(d2)||d2<d1){er('Confira as datas: o último dia não pode ser antes do início.');return}
-  const p=S.P[id];await patch('pessoas/'+id,{situacao:{tipo:'atestado',desde:d1,ate:d2,obs:'Atestado lido por foto'+(pend.r?.dias?' ('+pend.r.dias+(pend.r.dias>1?' dias)':' dia)'):'')}});say(p.nm+' ficou de atestado de '+br(d1)+' a '+br(d2)+'.')}
+  const dp=atDup(id,d1,d2),dk=id+d1+d2;if(dp&&dp.t!=='outra'&&pend.dupOk!==dk){pend.dupOk=dk;$('atw').textContent=atDupTxt(dp);er(dp.t==='igual'?'Não salvei. Se for o mesmo atestado, clique em Cancelar. Se for outro, clique em Salvar mesmo assim.':'Não salvei ainda. Se estiver certo, clique em Salvar mesmo assim.');$('a-atok').textContent='Salvar mesmo assim';return}
+  const p=S.P[id],hist=atList(p).filter(a=>!(a.desde===d1&&a.ate===d2));hist.push({desde:d1,ate:d2,em:new Date().toISOString().slice(0,10)});await patch('pessoas/'+id,{atestados:hist.slice(-60),situacao:{tipo:'atestado',desde:d1,ate:d2,obs:'Atestado lido por foto'+(n=>' ('+n+(n>1?' dias)':' dia)'))(Math.round((new Date(d2)-new Date(d1))/864e5)+1)}});say(p.nm+' ficou de atestado de '+br(d1)+' a '+br(d2)+'.')}
  else if(pend.kind==='new'){const x=pend.x;
   if(k==='a-add'){await save('pessoas/p'+Date.now().toString(36),{nome:x.nome.toUpperCase(),funcao:$('nf').value,enc:$('ne').value.trim(),chapa:$('nc').value.trim(),pis:[x.pis],dem:null,ordem:nextOrd(),adm:x.dias[0]});say(x.nome+' entrou na lista.')}
   else if(k==='a-same'){const p=S.P[$('ns').value];await patch('pessoas/'+p.id,{pis:[...(p.pis||[]),x.pis]});say(x.nome+' associado a '+p.nome+'.')}

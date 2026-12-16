@@ -550,7 +550,7 @@ function hol(iso){const c=(S.C.feriados||{})[iso];if(c)return c;const a=autoHol(
  return(a[2]?(S.C.feriadosOn||[]).includes(iso):!(S.C.feriadosOff||[]).includes(iso))?a[1]:''}
 function status(p,iso){const d=S.D[iso];const m=d&&d.manual&&d.manual[p.id];if(m)return m;const h=hol(iso);if(!d){if(!h||(fim(p)&&iso>fim(p)))return'';return'FER'}
  if(fim(p)&&iso>fim(p))return!p.dem&&transf(p)?'TR':'D';if(p.adm&&iso<p.adm)return'';if(d&&(p.pis||[]).some(x=>(d.marcas||{})[x]))return'P';
- const s=sitOn(p,iso);if(s&&SIT[s.tipo].c)return SIT[s.tipo].c;if(semPonto(p))return'';if(!h&&abAuto(p,iso))return'AB';return h?'FER':'F'}
+ const s=sitOn(p,iso);if(s&&SIT[s.tipo].c)return h&&s.tipo==='abandono'?'FER':SIT[s.tipo].c;if(semPonto(p))return'';if(!h&&abAuto(p,iso))return'AB';return h?'FER':'F'}
 const sn=n=>{const w=String(n||'').split(/\s+/);return w.length>2&&/^(d[aeo]s?|e)$/i.test(w[1])?w.slice(0,3).join(' '):w.slice(0,2).join(' ')};
 const semPonto=p=>/ESTAGI/i.test(p.funcao||p.fn||'');
 // abandono automático (David 16/12): 5 dias úteis seguidos de falta = abandono

@@ -270,7 +270,7 @@ function sitOn(p,d){const s=p.s;if(!(s&&SIT[s.tipo]&&s.tipo!=='aviso'&&(!s.desde
 // mesma regra da página de presença: P presente, F falta, D desligado, FER feriado, FE/AT/AF/AB situação
 function st(p,d){const r=RAW.D[d];const man=r&&r.manual&&r.manual[p.id];if(man)return man;const h=hol(d);
  if(!r){if(!h||(p.d&&d>p.d))return'';return'FER'}
- if(p.d&&d>p.d)return'D';if(p.a&&d<p.a)return'';if((p.pis||[]).some(x=>(r.marcas||{})[x]))return'P';const si=sitOn(p,d);if(si)return SIT[si.tipo][0];if(/ESTAGI/i.test(p.f||''))return'';if(!h&&abAuto(p,d))return'AB';return h?'FER':'F'}
+ if(p.d&&d>p.d)return'D';if(p.a&&d<p.a)return'';if((p.pis||[]).some(x=>(r.marcas||{})[x]))return'P';const si=sitOn(p,d);if(si)return h&&si.tipo==='abandono'?'FER':SIT[si.tipo][0];if(/ESTAGI/i.test(p.f||''))return'';if(!h&&abAuto(p,d))return'AB';return h?'FER':'F'}
 // abandono automático (mesma regra da folha): 5 dias úteis seguidos de falta
 const ABN=5;let _ab=new Map(),_abK='';
 function abRuns(p){const k=Object.keys(RAW.D).length+'|'+Object.keys(P).length;if(k!==_abK){_ab=new Map();_abK=k}if(_ab.has(p.id))return _ab.get(p.id);const out=[];_ab.set(p.id,out);if(/ESTAGI/i.test(p.f||''))return out;

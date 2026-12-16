@@ -218,6 +218,7 @@ window.SITE=true;
  window.SITE_RESET=async email=>{const{error}=await SB.auth.resetPasswordForEmail(email,{redirectTo:back});if(error)throw error};
  window.SITE_NEWPW=async password=>{const{error}=await SB.auth.updateUser({password});if(error)throw error;await SB.rpc('senha_trocada')};
  const fn=async body=>{const{data,error}=await SB.functions.invoke('usuarios',{body});if(error){let m=error.message;try{const j=await error.context.json();m=j.erro||m}catch{}throw new Error(m)}return data};
+ window.SITE_ATESTADO=async body=>{const{data,error}=await SB.functions.invoke('atestado',{body});if(error){let m=error.message;try{const j=await error.context.json();m=j.erro||m}catch{}throw new Error(m)}return data};
  window.SITE_EDITORES={list:async()=>{const{data,error}=await SB.from('editores').select('email,admin,trocar_senha,ponto,efetivo').order('email');if(error)throw error;return data},
   perm:async(email,v)=>{const{error}=await SB.from('editores').update(v).eq('email',email);if(error)throw error},
   save:(email,senha)=>fn({acao:'cadastrar',email,senha}),remove:email=>fn({acao:'remover',email})};

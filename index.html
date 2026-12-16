@@ -129,7 +129,7 @@ dialog::backdrop{background:#0008}
 details.how{margin-top:12px}details.how summary{cursor:pointer;color:var(--mut);font-size:14px;min-height:32px}
 #he-d .row{flex-wrap:nowrap;padding:8px 12px}#he-d .grow{flex:1 1 auto}.dsel{width:190px;flex:none}
 #filt .bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;margin-bottom:8px}
-@media(max-width:700px){.alert{padding:8px 12px;gap:8px;font-size:14px;line-height:1.35;flex-wrap:nowrap}.alert p{flex:1 1 0;min-width:0}.alert .btn{padding:6px 14px;white-space:nowrap;flex:none}
+.atb{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0 0 16px}.atb small{color:var(--mut);font-size:13px}.atc{display:grid;gap:6px;margin:8px 0}.atc label{display:flex;gap:10px;align-items:center;border:1px solid var(--line,#E0E0E0);border-radius:12px 0;padding:8px 10px;cursor:pointer;margin:0}.atc label:has(input:checked){border-color:#00512A;background:#EEF6F0}.atc small{color:var(--mut)}.atc label input{width:20px;height:20px;flex:none;margin:0;padding:0;accent-color:#00512A}.atc label>span{flex:1;min-width:0;text-align:left}.atd{background:#FBF3C2;color:#6B5A00;border-radius:10px 0;padding:8px 10px;font-size:14px;margin:6px 0}@media(max-width:700px){.alert{padding:8px 12px;gap:8px;font-size:14px;line-height:1.35;flex-wrap:nowrap}.alert p{flex:1 1 0;min-width:0}.alert .btn{padding:6px 14px;white-space:nowrap;flex:none}
  header{padding:10px 12px 14px}.selo{font-size:15px;padding:5px 11px}.obra b{font-size:16px}.obra small{font-size:10px}
  h1{font-size:23px;margin:6px 0 2px}.sub{font-size:12.5px}
  .top{gap:10px;align-items:stretch}.top>div:first-child{flex:1 1 100%}nav{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}nav a{justify-content:center;padding:8px 10px;font-size:14px}
@@ -396,7 +396,7 @@ nav a[aria-current=page],nav a[aria-current=page]:hover{background:var(--lime);c
     <button class="btn main" id="up" disabled>Enviar PDF do ponto</button>
     <input type="file" id="file" accept="application/pdf,.pdf" multiple hidden>
    </div>
-   <div class="alerts" id="alerts"></div>
+   <div class="alerts" id="alerts"></div><div class="atb hidden" id="atb"><button class="btn green" id="at-go" type="button">Lançar atestado por foto ou PDF</button><input type="file" id="at-f" accept="image/*,application/pdf" hidden><small>A IA lê o nome e as datas. Você confirma a pessoa antes de salvar.</small></div>
    <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="t-grid" aria-selected="true">Lista do mês</button>
     <button class="tab" role="tab" id="t-sit" aria-selected="false">Situação</button>
@@ -480,6 +480,7 @@ window.SITE=true;
  window.SITE_RESET=async email=>{const{error}=await SB.auth.resetPasswordForEmail(email,{redirectTo:back});if(error)throw error};
  window.SITE_NEWPW=async password=>{const{error}=await SB.auth.updateUser({password});if(error)throw error;await SB.rpc('senha_trocada')};
  const fn=async body=>{const{data,error}=await SB.functions.invoke('usuarios',{body});if(error){let m=error.message;try{const j=await error.context.json();m=j.erro||m}catch{}throw new Error(m)}return data};
+ window.SITE_ATESTADO=async body=>{const{data,error}=await SB.functions.invoke('atestado',{body});if(error){let m=error.message;try{const j=await error.context.json();m=j.erro||m}catch{}throw new Error(m)}return data};
  window.SITE_EDITORES={list:async()=>{const{data,error}=await SB.from('editores').select('email,admin,trocar_senha,ponto,efetivo').order('email');if(error)throw error;return data},
   perm:async(email,v)=>{const{error}=await SB.from('editores').update(v).eq('email',email);if(error)throw error},
   save:(email,senha)=>fn({acao:'cadastrar',email,senha}),remove:email=>fn({acao:'remover',email})};
@@ -623,6 +624,7 @@ const months=()=>[...new Set([today.slice(0,7),...dayDates().map(d=>d.slice(0,7)
 const mOpts=()=>months().map(m=>`<option value="${m}"${m===S.month?' selected':''}>${MES[+m.slice(5)-1]} de ${m.slice(0,4)}</option>`).join('');
 function render(){
  _ab=new Map();
+ $('atb').classList.toggle('hidden',!(window.SITE_ATESTADO&&S.edit));
  const ready=S.ok.P&&S.ok.D&&S.ok.I&&S.ok.C;$('up').disabled=!ready||!db||!S.edit;
  $('n-lanc').classList.toggle('hidden',!S.edit&&!window.SITE);$('login').classList.toggle('hidden',!window.SITE);$('bk').classList.toggle('hidden',!S.edit);$('out').classList.toggle('hidden',!(window.SITE&&S.edit));$('eds').classList.toggle('hidden',!(window.SITE&&S.edit&&window.SITE_ACC?.admin));
  $('n-painel').toggleAttribute('aria-current',S.page==='painel');if(S.page==='painel')$('n-painel').setAttribute('aria-current','page');
@@ -859,9 +861,33 @@ function cellMenu(td){closeMenu();const r=td.getBoundingClientRect(),m=document.
  m.querySelector('button')?.focus()}
 const closeMenu=()=>$('menu')?.remove();
 
+// ---------- atestado por foto/PDF (IA lê nome e datas; a pessoa confirma) ----------
+const fileB64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>no(new Error('Não consegui abrir o arquivo'));r.readAsDataURL(f)});
+async function imgJpeg(f){let bm;try{bm=await createImageBitmap(f)}catch{throw new Error('Formato de foto não aceito. Tire um print ou envie JPG/PNG/PDF.')}
+ const k=Math.min(1,2000/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.88).split(',')[1]}
+const addDias=(iso,n)=>{const d=new Date(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10)+n);return isoOf(d)};
+const isoOk=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'');
+async function atFile(f){if(!f)return;if(f.size>10e6){say('Arquivo grande demais (máx. 10 MB).');return}
+ pend={kind:'at'};open('<h3>Lendo o atestado…</h3><p class="note">A IA está lendo o nome e as datas. Leva alguns segundos.</p><div class="acts"><button class="btn ghost" id="a-later">Cancelar</button></div>');
+ try{const pdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name),dados=pdf?await fileB64(f):await imgJpeg(f);
+  const r=await window.SITE_ATESTADO({tipo:pdf?'application/pdf':'image/jpeg',dados,hoje:today});if(!pend||pend.kind!=='at')return;atConfirm(r)}
+ catch(e){if(pend?.kind==='at')open(`<h3>Não deu para ler</h3><p class="note">${esc(e.message||String(e))}</p><div class="acts"><button class="btn ghost" id="a-later">Fechar</button></div>`)}}
+function atConfirm(r){const ini=isoOk(r.inicio)?r.inicio:isoOk(r.data_emissao)?r.data_emissao:'',fim=isoOk(r.fim)?r.fim:(ini&&r.dias>0?addDias(ini,r.dias-1):'');
+ const ps=people().filter(p=>!p.oculto&&!saiu(p)),sc=ps.map(p=>({p,s:sim(r.nome||'',p.nome||p.nm)})).sort((a,b)=>b.s-a.s),top=sc.filter(x=>x.s>=.45).slice(0,3),pick=top[0]&&top[0].s>=.7?top[0].p.id:'';
+ pend={kind:'at',r};
+ open(`<h3>Confirmar atestado</h3><p class="note">Nome no atestado: <b>${esc(r.nome||'não deu para ler')}</b>${r.dias?` · ${r.dias} dia${r.dias>1?'s':''}`:''}</p>${r.duvida?`<div class="atd">${esc(r.duvida)}</div>`:''}
+ <label>É essa pessoa?</label><div class="atc">${top.map(x=>`<label><input type="radio" name="atp" value="${esc(x.p.id)}"${x.p.id===pick?' checked':''}><span><b>${esc(x.p.nm)}</b><br><small>${esc(x.p.fn)}${x.p.chapa?' · chapa '+esc(x.p.chapa):''} · ${Math.round(x.s*100)}% parecido</small></span></label>`).join('')||'<p class="note">Ninguém da lista com nome parecido.</p>'}</div>
+ <label for="atx">${top.length?'Ou escolha outra pessoa':'Escolha a pessoa'}</label><select id="atx"><option value="">—</option>${[...ps].sort((a,b)=>a.nm.localeCompare(b.nm)).map(p=>`<option value="${esc(p.id)}">${esc(p.nm)} · ${esc(p.fn)}</option>`).join('')}</select>
+ <label for="at1">Início do atestado</label><input type="date" id="at1" value="${ini}"><label for="at2">Último dia do atestado</label><input type="date" id="at2" value="${fim}">
+ <div class="acts"><button class="btn green" id="a-atok">Confirmar atestado</button><button class="btn ghost" id="a-later">Cancelar</button></div>`)}
+document.addEventListener('click',e=>{if(e.target.closest('#at-go'))$('at-f').click()});
+document.addEventListener('change',e=>{if(e.target.id==='at-f'){const f=e.target.files[0];e.target.value='';atFile(f)}else if(e.target.id==='atx'&&e.target.value)document.querySelectorAll('[name=atp]').forEach(x=>x.checked=false)});
 dlg.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t||!pend)return;const k=t.id;
  try{
  if(k==='a-later'){dlg.close();pend=null;render();return}
+ if(pend.kind==='at'){if(k!=='a-atok')return;const id=$('atx').value||document.querySelector('[name=atp]:checked')?.value,d1=$('at1').value,d2=$('at2').value;
+  if(!id){say('Escolha a pessoa do atestado.');return}if(!isoOk(d1)||!isoOk(d2)||d2<d1){say('Confira as datas do atestado.');return}
+  const p=S.P[id];await patch('pessoas/'+id,{situacao:{tipo:'atestado',desde:d1,ate:d2,obs:'Atestado lido por foto'+(pend.r?.dias?' ('+pend.r.dias+' dias)':'')}});say(p.nm+' ficou de atestado de '+br(d1)+' a '+br(d2)+'.')}
  if(pend.kind==='new'){const x=pend.x;
   if(k==='a-add'){await save('pessoas/p'+Date.now().toString(36),{nome:x.nome.toUpperCase(),funcao:$('nf').value,enc:$('ne').value.trim(),chapa:$('nc').value.trim(),pis:[x.pis],dem:null,ordem:nextOrd(),adm:x.dias[0]});say(x.nome+' entrou na lista.')}
   else if(k==='a-same'){const p=S.P[$('ns').value];await patch('pessoas/'+p.id,{pis:[...(p.pis||[]),x.pis]});say(x.nome+' associado a '+p.nome+'.')}

@@ -129,7 +129,7 @@ dialog::backdrop{background:#0008}
 details.how{margin-top:12px}details.how summary{cursor:pointer;color:var(--mut);font-size:14px;min-height:32px}
 #he-d .row{flex-wrap:nowrap;padding:8px 12px}#he-d .grow{flex:1 1 auto}.dsel{width:190px;flex:none}
 #filt .bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;margin-bottom:8px}
-.atb{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0 0 16px}.atb small{color:var(--mut);font-size:13px}.atc{display:grid;gap:6px;margin:8px 0}.atc label{display:flex;gap:10px;align-items:center;border:1px solid var(--line,#E0E0E0);border-radius:12px 0;padding:8px 10px;cursor:pointer;margin:0}.atc label:has(input:checked){border-color:#00512A;background:#EEF6F0}.atc small{color:var(--mut)}.atc label input{width:20px;height:20px;flex:none;margin:0;padding:0;accent-color:#00512A}.atc label>span{flex:1;min-width:0;text-align:left}.atd{background:#FBF3C2;color:#6B5A00;border-radius:10px 0;padding:8px 10px;font-size:14px;margin:6px 0}@media(max-width:700px){.alert{padding:8px 12px;gap:8px;font-size:14px;line-height:1.35;flex-wrap:nowrap}.alert p{flex:1 1 0;min-width:0}.alert .btn{padding:6px 14px;white-space:nowrap;flex:none}
+.atb{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0 0 16px}.atb small{color:var(--mut);font-size:13px}.atc{display:grid;gap:6px;margin:8px 0}.atc label{display:flex;gap:10px;align-items:center;border:1px solid var(--line,#E0E0E0);border-radius:12px 0;padding:8px 10px;cursor:pointer;margin:0}.atc label:has(input:checked){border-color:#00512A;background:#EEF6F0}.atc small{color:var(--mut)}.atc label input{width:20px;height:20px;flex:none;margin:0;padding:0;accent-color:#00512A}.atc label>span{flex:1;min-width:0;text-align:left}.atd{background:#FBF3C2;color:#6B5A00;border-radius:10px 0;padding:8px 10px;font-size:14px;margin:6px 0}.atd:empty{display:none}@media(max-width:700px){.alert{padding:8px 12px;gap:8px;font-size:14px;line-height:1.35;flex-wrap:nowrap}.alert p{flex:1 1 0;min-width:0}.alert .btn{padding:6px 14px;white-space:nowrap;flex:none}
  header{padding:10px 12px 14px}.selo{font-size:15px;padding:5px 11px}.obra b{font-size:16px}.obra small{font-size:10px}
  h1{font-size:23px;margin:6px 0 2px}.sub{font-size:12.5px}
  .top{gap:10px;align-items:stretch}.top>div:first-child{flex:1 1 100%}nav{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}nav a{justify-content:center;padding:8px 10px;font-size:14px}
@@ -879,16 +879,16 @@ function atConfirm(r){const ini=isoOk(r.inicio)?r.inicio:isoOk(r.data_emissao)?r
  <label>É essa pessoa?</label><div class="atc">${top.map(x=>`<label><input type="radio" name="atp" value="${esc(x.p.id)}"${x.p.id===pick?' checked':''}><span><b>${esc(x.p.nm)}</b><br><small>${esc(x.p.fn)}${x.p.chapa?' · chapa '+esc(x.p.chapa):''} · ${Math.round(x.s*100)}% parecido</small></span></label>`).join('')||'<p class="note">Ninguém da lista com nome parecido.</p>'}</div>
  <label for="atx">${top.length?'Ou escolha outra pessoa':'Escolha a pessoa'}</label><select id="atx"><option value="">—</option>${[...ps].sort((a,b)=>a.nm.localeCompare(b.nm)).map(p=>`<option value="${esc(p.id)}">${esc(p.nm)} · ${esc(p.fn)}</option>`).join('')}</select>
  <label for="at1">Início do atestado</label><input type="date" id="at1" value="${ini}"><label for="at2">Último dia do atestado</label><input type="date" id="at2" value="${fim}">
- <div class="acts"><button class="btn green" id="a-atok">Confirmar atestado</button><button class="btn ghost" id="a-later">Cancelar</button></div>`)}
+ <p class="atd" id="ate" style="background:#FDE6C4;color:#8A4B00" aria-live="polite"></p><div class="acts"><button class="btn green" id="a-atok">Confirmar atestado</button><button class="btn ghost" id="a-later">Cancelar</button></div>`)}
 document.addEventListener('click',e=>{if(e.target.closest('#at-go'))$('at-f').click()});
 document.addEventListener('change',e=>{if(e.target.id==='at-f'){const f=e.target.files[0];e.target.value='';atFile(f)}else if(e.target.id==='atx'&&e.target.value)document.querySelectorAll('[name=atp]').forEach(x=>x.checked=false)});
 dlg.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t||!pend)return;const k=t.id;
  try{
  if(k==='a-later'){dlg.close();pend=null;render();return}
  if(pend.kind==='at'){if(k!=='a-atok')return;const id=$('atx').value||document.querySelector('[name=atp]:checked')?.value,d1=$('at1').value,d2=$('at2').value;
-  if(!id){say('Escolha a pessoa do atestado.');return}if(!isoOk(d1)||!isoOk(d2)||d2<d1){say('Confira as datas do atestado.');return}
-  const p=S.P[id];await patch('pessoas/'+id,{situacao:{tipo:'atestado',desde:d1,ate:d2,obs:'Atestado lido por foto'+(pend.r?.dias?' ('+pend.r.dias+' dias)':'')}});say(p.nm+' ficou de atestado de '+br(d1)+' a '+br(d2)+'.')}
- if(pend.kind==='new'){const x=pend.x;
+  const er=m=>{$('ate').textContent=m;say(m)};if(!id){er('Marque a pessoa do atestado.');return}if(!isoOk(d1)||!isoOk(d2)||d2<d1){er('Confira as datas: o último dia não pode ser antes do início.');return}
+  const p=S.P[id];await patch('pessoas/'+id,{situacao:{tipo:'atestado',desde:d1,ate:d2,obs:'Atestado lido por foto'+(pend.r?.dias?' ('+pend.r.dias+(pend.r.dias>1?' dias)':' dia)'):'')}});say(p.nm+' ficou de atestado de '+br(d1)+' a '+br(d2)+'.')}
+ else if(pend.kind==='new'){const x=pend.x;
   if(k==='a-add'){await save('pessoas/p'+Date.now().toString(36),{nome:x.nome.toUpperCase(),funcao:$('nf').value,enc:$('ne').value.trim(),chapa:$('nc').value.trim(),pis:[x.pis],dem:null,ordem:nextOrd(),adm:x.dias[0]});say(x.nome+' entrou na lista.')}
   else if(k==='a-same'){const p=S.P[$('ns').value];await patch('pessoas/'+p.id,{pis:[...(p.pis||[]),x.pis]});say(x.nome+' associado a '+p.nome+'.')}
   else if(k==='a-ign'){await save('ignorados/'+x.pis,{nome:x.nome,em:today});say(x.nome+' não entra na lista. Não pergunto mais.')}

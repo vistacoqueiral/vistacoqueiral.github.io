@@ -269,7 +269,16 @@ function sitOn(p,d){const s=p.s;if(!(s&&SIT[s.tipo]&&s.tipo!=='aviso'&&(!s.desde
 // mesma regra da página de presença: P presente, F falta, D desligado, FER feriado, FE/AT/AF/AB situação
 function st(p,d){const r=RAW.D[d];const man=r&&r.manual&&r.manual[p.id];if(man)return man;const h=hol(d);
  if(!r){if(!h||(p.d&&d>p.d))return'';return'FER'}
- if(p.d&&d>p.d)return'D';if(p.a&&d<p.a)return'';if((p.pis||[]).some(x=>(r.marcas||{})[x]))return'P';const si=sitOn(p,d);if(si)return SIT[si.tipo][0];if(/ESTAGI/i.test(p.f||''))return'';return h?'FER':'F'}
+ if(p.d&&d>p.d)return'D';if(p.a&&d<p.a)return'';if((p.pis||[]).some(x=>(r.marcas||{})[x]))return'P';const si=sitOn(p,d);if(si)return SIT[si.tipo][0];if(/ESTAGI/i.test(p.f||''))return'';if(!h&&abAuto(p,d))return'AB';return h?'FER':'F'}
+// abandono automático (mesma regra da folha): 5 dias úteis seguidos de falta
+const ABN=5;let _ab=new Map(),_abK='';
+function abRuns(p){const k=Object.keys(RAW.D).length+'|'+Object.keys(P).length;if(k!==_abK){_ab=new Map();_abK=k}if(_ab.has(p.id))return _ab.get(p.id);const out=[];_ab.set(p.id,out);if(/ESTAGI/i.test(p.f||''))return out;
+ const ok=(RAW.P[p.id]||{}).alertaOk,comp=RAW.C.comp||[];let run=[];const close=v=>{if(run.length>=ABN)out.push({a:run[0],b:v||null,n:run.length});run=[]};
+ for(const d of Object.keys(RAW.D).sort()){const r=RAW.D[d],w=new Date(d+'T12:00').getDay();if(p.d&&d>p.d)break;if(p.a&&d<p.a)continue;if(ok&&d<=ok){run=[];continue}
+  if((r.manual&&r.manual[p.id])||(p.pis||[]).some(x=>(r.marcas||{})[x])){close(d);continue}const si=sitOn(p,d);if(si&&SIT[si.tipo][0]){close(d);continue}
+  if(w>=1&&w<=5&&!hol(d)&&!comp.includes(d)&&Object.keys(r.marcas||{}).length>=10)run.push(d)}
+ close(null);return out}
+const abAuto=(p,d)=>abRuns(p).some(r=>d>=r.a&&(!r.b||d<r.b));
 function buildP(){const cad=RAW.E.cadastro||{};P={};for(const[k,x]of Object.entries(RAW.P)){if(x.oculto)continue;const c=cad[k]||{};
  P[k]={id:k,n:String(x.nome||'').trim(),f:x.funcao||'',c:String(c.mat||x.chapa||'').replace(/^(None|null|undefined)$/,''),a:c.adm||x.adm||'',d:x.dem||(x.situacao&&x.situacao.tipo==='aviso'?x.situacao.ate:'')||(x.situacao&&x.situacao.tipo==='transferido'&&x.situacao.desde?(d=>{const t=new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)-1);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')})(x.situacao.desde):'')||(!(x.situacao&&x.situacao.tipo)?c.aviso:'')||'',dmA:!x.dem,pis:x.pis||[],s:x.situacao||null,av:c.aviso||''}}
  IND=new Set(RAW.C.indiretos||[])}
@@ -295,7 +304,7 @@ function status(p){const ds=days(),a=ds[0],z=ds[5];
 const badge=p=>{const s=status(p);return s?`<span class="badge ${s.k}">${esc(s.t)}${s.d?`<small>até ${br(s.d)}/${s.d.slice(2,4)}</small>`:''}</span>`:''};
 function funcs(){return[...new Set(Object.values(P).map(p=>p.f))].sort()}
 // abandono lançado na folha também fica fora das equipes (não aparece em sem equipe)
-const FORA=()=>{const f={...(W().fora||{})},fim=addD(ST.atual,6);for(const[k,p]of Object.entries(P))if(!f[k]&&p.s&&p.s.tipo==='abandono'&&(!p.s.ate||p.s.ate>=ST.atual)&&(!p.s.desde||p.s.desde<=fim))f[k]='abandono';return f},FTIPOS=['ferias','atestado','afastado','abandono'];
+const FORA=()=>{const f={...(W().fora||{})},fim=addD(ST.atual,6);for(const[k,p]of Object.entries(P))if(!f[k]&&p.s&&p.s.tipo==='abandono'&&(!p.s.ate||p.s.ate>=ST.atual)&&(!p.s.desde||p.s.desde<=fim))f[k]='abandono';for(const[k,p]of Object.entries(P))if(!f[k]&&abRuns(p).some(r=>!r.b&&r.a<=fim))f[k]='abandono';return f},FTIPOS=['ferias','atestado','afastado','abandono'];
 function setFora(k,t){const w=W();if(t){(w.fora??={})[k]=t}else if(w.fora){delete w.fora[k];if(!Object.keys(w.fora).length)delete w.fora}}
 function alocados(w){const m={};for(const e of w.equipes)for(const g of e.grupos)for(const l of g.linhas)if(l.pid)m[l.pid]={e,g};return m}
 function ativos(){const d0=ST.atual;return Object.entries(P).filter(([k,p])=>!(p.d&&p.d<d0))}
@@ -413,7 +422,7 @@ function semEquipe(){const al=alocados(W()),fo=FORA(),srt=(a,b)=>isI(a[1])-isI(b
  return`<div class="card"><h2>Diretos sem equipe <span class="cnt2">${ld.length}</span></h2><p class="note">${ld.length?'Precisam ser classificados num serviço.':'Todos os diretos já estão em alguma equipe.'}</p>${ld.map(x=>row(x)).join('')}</div><details class="card indc"><summary><h2>Indiretos <span class="cnt2">${li.length}</span></h2><span class="note">Escritório, engenharia e encarregados. Normalmente ficam fora das equipes.</span></summary>${li.map(x=>row(x)).join('')||'<p class="note">Todos os indiretos já estão como responsáveis de alguma equipe.</p>'}</details>${lr.length?`<details class="card indc"><summary><h2>Responsáveis de equipe <span class="cnt2">${lr.length}</span></h2><span class="note">Já classificados: estão como responsáveis numa equipe.</span></summary>${lr.map(([k,p])=>`<div class="pc" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fff"><div style="flex:1;min-width:200px"><div class="nm">${esc(cap(p.n))}</div><div class="sub" style="color:var(--mut);font-size:12px">${esc(cap(p.f))}${p.c?' · '+esc(p.c):''}</div></div><span class="badge si">${esc(rm[nrm(p.n).trim()].join(', '))}</span></div>`).join('')}</details>`:''}${fl.length?`<div class="card"><h2>Fora de serviço nesta semana</h2><p class="note">Férias, atestado, afastamento ou abandono marcados no efetivo desta semana. Contam no resumo, fora das equipes.</p>${fl.map(x=>row(x,1)).join('')}</div>`:''}`}
 function perm(){return`<div class="card"><h2>Semana</h2><div class="add">${EDIT?`<button class="btn l" data-a="mk">Montar a próxima semana</button>`:''}<button class="btn" data-a="pra">Imprimir todas as equipes</button></div></div>
 <div class="card"><h2>Acesso</h2><p class="note">${EDIT?`Você está editando o efetivo como ${esc(window.SITE_ME||'')}.`:window.SITE_ME?`Você entrou como ${esc(window.SITE_ME)}, mas esse e-mail não tem permissão para montar o efetivo. Peça ao administrador.`:'Qualquer pessoa com o link vê o efetivo. Para montar ou mudar, entre com o seu e-mail.'}</p><div class="add"><a class="btn g" href="./#lancamento" style="text-decoration:none">${window.SITE_ME?'Abrir lançamento':'Entrar'}</a><a class="btn" href="./" style="text-decoration:none">Ver presença</a></div></div>`}
-function render(){document.body.classList.toggle('ro',!EDIT);$('mk').style.display=EDIT?'':'none';$('acc').textContent=EDIT?'Sair':window.SITE_ME?'Sem permissão':'Entrar';
+function render(){_abK='';document.body.classList.toggle('ro',!EDIT);$('mk').style.display=EDIT?'':'none';$('acc').textContent=EDIT?'Sair':window.SITE_ME?'Sem permissão':'Entrar';
  if(!LOADED){$('main').innerHTML='<div class="card"><p class="note">Carregando os dados…</p></div>';return}
  if(!W()){$('tabs').innerHTML='';$('main').innerHTML=`<div class="card"><h2>Nenhum efetivo montado ainda</h2><p class="note">${EDIT?'Avise o administrador para criar a primeira semana.':'Ainda não há semanas montadas.'}</p></div>`;return}
  tabs();header();const m=mob();let h;

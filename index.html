@@ -129,7 +129,7 @@ dialog::backdrop{background:#0008}
 details.how{margin-top:12px}details.how summary{cursor:pointer;color:var(--mut);font-size:14px;min-height:32px}
 #he-d .row{flex-wrap:nowrap;padding:8px 12px}#he-d .grow{flex:1 1 auto}.dsel{width:190px;flex:none}
 #filt .bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;margin-bottom:8px}
-@media(max-width:700px){
+@media(max-width:700px){.alert{padding:8px 12px;gap:8px;font-size:14px;line-height:1.35;flex-wrap:nowrap}.alert p{flex:1 1 0;min-width:0}.alert .btn{padding:6px 14px;white-space:nowrap;flex:none}
  header{padding:10px 12px 14px}.selo{font-size:15px;padding:5px 11px}.obra b{font-size:16px}.obra small{font-size:10px}
  h1{font-size:23px;margin:6px 0 2px}.sub{font-size:12.5px}
  .top{gap:10px;align-items:stretch}.top>div:first-child{flex:1 1 100%}nav{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}nav a{justify-content:center;padding:8px 10px;font-size:14px}
@@ -549,8 +549,20 @@ function hol(iso){const c=(S.C.feriados||{})[iso];if(c)return c;const a=autoHol(
  return(a[2]?(S.C.feriadosOn||[]).includes(iso):!(S.C.feriadosOff||[]).includes(iso))?a[1]:''}
 function status(p,iso){const d=S.D[iso];const m=d&&d.manual&&d.manual[p.id];if(m)return m;const h=hol(iso);if(!d){if(!h||(fim(p)&&iso>fim(p)))return'';return'FER'}
  if(fim(p)&&iso>fim(p))return!p.dem&&transf(p)?'TR':'D';if(p.adm&&iso<p.adm)return'';if(d&&(p.pis||[]).some(x=>(d.marcas||{})[x]))return'P';
- const s=sitOn(p,iso);if(s&&SIT[s.tipo].c)return SIT[s.tipo].c;if(semPonto(p))return'';return h?'FER':'F'}
+ const s=sitOn(p,iso);if(s&&SIT[s.tipo].c)return SIT[s.tipo].c;if(semPonto(p))return'';if(!h&&abAuto(p,iso))return'AB';return h?'FER':'F'}
+const sn=n=>{const w=String(n||'').split(/\s+/);return w.length>2&&/^(d[aeo]s?|e)$/i.test(w[1])?w.slice(0,3).join(' '):w.slice(0,2).join(' ')};
 const semPonto=p=>/ESTAGI/i.test(p.funcao||p.fn||'');
+// abandono automático (David 16/12): 5 dias úteis seguidos de falta = abandono
+const ABN=5;let _ab=new Map();
+const diaUtil=iso=>{const w=dow(iso);return w>=1&&w<=5&&!hol(iso)&&!isComp(iso)&&Object.keys(S.D[iso]?.marcas||{}).length>=10};
+function abRuns(p){if(_ab.has(p.id))return _ab.get(p.id);const out=[];_ab.set(p.id,out);if(semPonto(p))return out;let run=[];
+ const close=v=>{if(run.length>=ABN)out.push({a:run[0],b:v||null,n:run.length,u:run[run.length-1]});run=[]};
+ for(const iso of dayDates()){const d=S.D[iso];if(fim(p)&&iso>fim(p))break;if(p.adm&&iso<p.adm)continue;if(p.alertaOk&&iso<=p.alertaOk){run=[];continue}
+  if((d.manual&&d.manual[p.id])||(p.pis||[]).some(x=>(d.marcas||{})[x])){close(iso);continue}
+  const s=sitOn(p,iso);if(s&&SIT[s.tipo].c){close(iso);continue}if(diaUtil(iso))run.push(iso)}
+ close(null);return out}
+const abAuto=(p,iso)=>abRuns(p).some(r=>iso>=r.a&&(!r.b||iso<r.b));
+const abOn=p=>!saiu(p)&&!p.oculto&&abRuns(p).find(r=>!r.b);
 const isComp=iso=>(S.C.comp||[]).includes(iso);
 const toM=t=>t?+t.slice(0,2)*60+ +t.slice(3,5):null;
 const fmtH=m=>{m=Math.round(m);return Math.floor(m/60)+'h'+(m%60?pad(m%60):'')};
@@ -584,7 +596,7 @@ const cap=s=>fn(s);
 const segIso=iso=>{const d=new Date(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10));d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 function efDe(iso){const ks=Object.keys(S.E||{}).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)).sort();const k=ks.filter(k=>k<=segIso(iso)).pop();return k?{k,w:S.E[k]}:null}
 function eqAgg(iso){const ef=efDe(iso),pm={};for(const p of people())pm[p.id]=p;const out=[],vis=new Set();if(!ef)return{out,ef};const fo=ef.w.fora||{};
- const one=(pid,o,g)=>{const p=pm[pid];if(!p||p.oculto||cat(p)!=='D')return;vis.add(pid);const s=status(p,iso);if(!s||s==='D'||s==='TR'||s==='FER')return;if(fo[pid]==='abandono'||sitOn(p,iso)?.tipo==='abandono'||(p.situacao?.tipo==='abandono'&&s==='AB')){if(o.sem)return;if(s==='P'){o.dev++;g.dev++;o.veio++;g.veio++}else{o.dev++;g.dev++;o.f++;g.f++;o.fl.push(p)}return}
+ const one=(pid,o,g)=>{const p=pm[pid];if(!p||p.oculto||cat(p)!=='D')return;vis.add(pid);const s=status(p,iso);if(!s||s==='D'||s==='TR'||s==='FER')return;if(fo[pid]==='abandono'||s==='AB'||sitOn(p,iso)?.tipo==='abandono'||(p.situacao?.tipo==='abandono'&&s==='AB')){if(o.sem)return;if(s==='P'){o.dev++;g.dev++;o.veio++;g.veio++}else{o.dev++;g.dev++;o.f++;g.f++;o.fl.push(p)}return}
   if(fo[pid]||SITC.includes(s)){o.af++;g.af++;return}o.dev++;g.dev++;if(s==='P'){o.veio++;g.veio++}else if(s==='F'){o.f++;g.f++;o.fl.push(p)}};
  for(const e of ef.w.equipes||[]){const o={nome:e.nome,dev:0,veio:0,f:0,af:0,vag:0,fl:[],sv:[],resp:(e.resp||[]).filter(r=>r&&r[0]&&/ENCARREG/.test(norm(r[1]||''))&&!/GERAL/.test(norm(r[1]||''))).map(r=>nm(r[0]))};
   for(const g0 of e.grupos||[]){const g={nome:g0.nome,dev:0,veio:0,f:0,af:0,vag:0};for(const l of g0.linhas||[]){if(l.pid)one(l.pid,o,g);else if(l.vaga){g.vag++;o.vag++}}if(g.dev||g.af||g.vag)o.sv.push(g)}
@@ -610,6 +622,7 @@ document.addEventListener('pointermove',e=>{if(tip.style.display==='block'){cons
 const months=()=>[...new Set([today.slice(0,7),...dayDates().map(d=>d.slice(0,7))])].sort().reverse();
 const mOpts=()=>months().map(m=>`<option value="${m}"${m===S.month?' selected':''}>${MES[+m.slice(5)-1]} de ${m.slice(0,4)}</option>`).join('');
 function render(){
+ _ab=new Map();
  const ready=S.ok.P&&S.ok.D&&S.ok.I&&S.ok.C;$('up').disabled=!ready||!db||!S.edit;
  $('n-lanc').classList.toggle('hidden',!S.edit&&!window.SITE);$('login').classList.toggle('hidden',!window.SITE);$('bk').classList.toggle('hidden',!S.edit);$('out').classList.toggle('hidden',!(window.SITE&&S.edit));$('eds').classList.toggle('hidden',!(window.SITE&&S.edit&&window.SITE_ACC?.admin));
  $('n-painel').toggleAttribute('aria-current',S.page==='painel');if(S.page==='painel')$('n-painel').setAttribute('aria-current','page');
@@ -710,6 +723,9 @@ function abVoltou(){const out=[];for(const p of Object.values(S.P)){const s=p.si
 function renderAlerts(){const a=[];
  for(const p of Object.values(S.P))if(p.auto&&!p.oculto&&!saiu(p))a.push(`<div class="alert"><p><b>${esc(p.nm)}</b> começou a bater ponto em ${br(p.adm)} e entrou sozinho na lista${p.funcao==='A DEFINIR'?'. Falta escolher a função':' como '+esc(p.fn)}.</p><button class="btn" data-autook="${esc(p.id)}">${p.funcao==='A DEFINIR'?'Escolher função':'Conferir'}</button></div>`);
  for(const x of abVoltou())a.push(`<div class="alert"><p><b>${esc(x.p.nm)}</b> (${esc(x.p.fn)}) está em <b>abandono</b> desde ${br(x.p.situacao.desde)} e bateu ponto ${x.dias.length>1?'nos dias '+x.dias.map(br).join(', '):'em '+br(x.dias[0])}. Apareceu na obra: veja se precisa de algum aviso.</p><button class="btn" data-abvolta="${esc(x.p.id)}" data-d="${x.dias[0]}">Voltou ao trabalho</button><button class="btn ghost" data-abok="${esc(x.p.id)}" data-d="${x.dias[x.dias.length-1]}">Continua em abandono</button></div>`);
+ {const ab=people().filter(p=>abOn(p)&&!sitNow(p));if(ab.length)a.push(`<div class="alert"><p><b>Abandono automático:</b> ${ab.length===1?esc(sn(ab[0].nm)):ab.length+' pessoas'} · ${ABN} dias úteis sem ponto</p><button class="btn" data-gosit="1">Ver</button></div>`);
+  const ds=dayDates().slice(-7),vt=[];for(const p of people()){if(p.oculto||saiu(p))continue;const r=abRuns(p).filter(r=>r.b&&ds.includes(r.b)&&status(p,r.b)==='P').pop();if(r)vt.push(`${esc(sn(p.nm))} <small>${br(r.b)}</small>`)}
+  if(vt.length)a.push(`<div class="alert"><p><b>Voltaram depois de abandono:</b> ${vt.join(' · ')}</p></div>`)}
  for(const x of unknowns())a.push(`<div class="alert"><p><b>${esc(x.nome)}</b> bateu ponto (${x.dias.map(br).join(', ')}) e não está na lista. Adicionar?</p><button class="btn" data-new="${esc(x.pis)}">Responder</button></div>`);
  for(const x of lowDays())a.push(`<div class="alert"><p><b>${WD[dow(x.iso)].toLowerCase()}, ${br(x.iso)}</b> teve só ${x.n} marcações de ponto. Foi feriado?</p><button class="btn" data-hol="${x.iso}">Foi feriado</button><button class="btn" data-nohol="${x.iso}">Não foi</button></div>`);
  const mi=missing();if(mi.length===1){const x=mi[0];a.push(`<div class="alert"><p><b>${esc(x.p.nm)}</b> (${esc(x.p.fn)}) não bate ponto há ${x.run.length} dias, desde ${br(x.run[0])}${x.last?'. Última vez: '+br(x.last):''}. O que aconteceu?</p><button class="btn" data-miss="${esc(x.p.id)}">Responder</button></div>`)}
@@ -725,19 +741,20 @@ function renderPeople(){const q=norm($('q').value),f=$('pf').value,w=efWeek(),ra
   if(d.length)G.push(['Diretos','De A a Z · o responsável vem do efetivo da semana; quem não está numa equipe tem o campo para escrever',d]);
   if(i.length)G.push(['Indiretos','De A a Z · escritório, encarregados e supervisão',i])}
  const row=p=>{const au=ra[p.id];return`<div class="pr"><div class="pn"><b>${esc(p.nm)}</b>${sitTag(p)}<small>${esc(p.fn||'Sem cargo')}${p.chapa?' · '+esc(p.chapa):''}${semPonto(p)?' · não bate ponto (não conta falta)':(p.pis||[]).length?'':' · sem ponto'}${saiu(p)?(!p.dem&&transf(p)?' · transferido em '+br(p.situacao.desde):' · saiu '+br(fim(p))+(p.dem?'':' (fim do aviso)')):''}${p.oculto?' · excluído':''}</small></div>
- <div class="pe">${S.P[p.id]._rq?`<span class="pa rq">Responsável da equipe ${esc(nm(tm[p.id].nome))}</span>`:au?`<span class="peq" title="Vem do efetivo da semana"><b>${esc(cap(au.eq))}</b> · ${esc(cap(au.sv||''))}</span>${au.n?`<span class="pa" title="Vem do efetivo da semana">${esc(au.n)}</span>`:`<input class="inp" list="respl" placeholder="Responsável" aria-label="Responsável de ${esc(p.nm)}" data-resp="${esc(p.id)}" value="${esc(p.enc||'')}">`}`:`<span class="peq z">${sitNow(p)?.tipo==='abandono'?'Em abandono (fora das equipes)':'Sem equipe no efetivo da semana'}</span><input class="inp" list="respl" placeholder="Responsável" aria-label="Responsável de ${esc(p.nm)}" data-resp="${esc(p.id)}" value="${esc(p.enc||'')}">`}</div>
+ <div class="pe">${S.P[p.id]._rq?`<span class="pa rq">Responsável da equipe ${esc(nm(tm[p.id].nome))}</span>`:au?`<span class="peq" title="Vem do efetivo da semana"><b>${esc(cap(au.eq))}</b> · ${esc(cap(au.sv||''))}</span>${au.n?`<span class="pa" title="Vem do efetivo da semana">${esc(au.n)}</span>`:`<input class="inp" list="respl" placeholder="Responsável" aria-label="Responsável de ${esc(p.nm)}" data-resp="${esc(p.id)}" value="${esc(p.enc||'')}">`}`:`<span class="peq z">${sitNow(p)?.tipo==='abandono'||abOn(p)?'Em abandono (fora das equipes)':'Sem equipe no efetivo da semana'}</span><input class="inp" list="respl" placeholder="Responsável" aria-label="Responsável de ${esc(p.nm)}" data-resp="${esc(p.id)}" value="${esc(p.enc||'')}">`}</div>
  <div class="pb"><button class="btn ghost" data-av="${esc(p.id)}">Situação</button><button class="btn ghost" data-edit="${esc(p.id)}">Editar</button></div></div>`};
  $('ppl').innerHTML=G.length?G.map(([t,sub,l,eq])=>`<details class="pg" open><summary><span class="pt">${esc(t)}</span><span class="pc">${l.length}</span><small>${esc(sub)}</small></summary><div class="ph"><span>Nome · função</span><span>Equipe · serviço · responsável</span><span></span></div>${l.sort(ord).map(row).join('')}</details>`).join(''):'<p class="note">Ninguém encontrado.</p>';
  const ig=Object.entries(S.I);$('ign').innerHTML=ig.map(([k,v])=>`<div class="row"><div class="grow"><b>${esc(v.nome)}</b><br><small>PIS ${esc(k)}</small></div><button class="btn ghost" data-unign="${esc(k)}">Perguntar de novo</button></div>`).join('')||'<p class="note">Ninguém.</p>'}
 function renderSit(){const m=missing();
  $('sit0').innerHTML=m.map(x=>`<div class="row"><div class="grow"><b>${esc(x.p.nm)}</b><br><small>${esc(x.p.fn)} · sem ponto há ${x.run.length} dias, desde ${br(x.run[0])}${x.last?' · última presença '+br(x.last):''}</small></div><button class="btn green" data-av="${esc(x.p.id)}">Classificar</button></div>`).join('')||'<p class="note">Ninguém sem classificar.</p>';
  const c=people().filter(p=>p.situacao&&!saiu(p)&&!p.oculto&&(sitNow(p)||(p.situacao.desde||'')>today)).sort((a,b)=>a.situacao.tipo.localeCompare(b.situacao.tipo));
- $('sit1').innerHTML=c.map(p=>`<div class="row"><div class="grow"><b>${esc(p.nm)}</b><span class="tag">${esc(SIT[p.situacao.tipo]?.t.toUpperCase()||'')}</span><br><small>${esc(p.fn)} · ${esc(sitTxt(p.situacao))}</small></div><button class="btn ghost" data-av="${esc(p.id)}">Mudar</button></div>`).join('')||'<p class="note">Ninguém com situação agora. Quem voltou (passou a data de volta ou voltou a bater ponto) já conta como ativo.</p>'}
+ const ab=people().filter(p=>abOn(p)&&!sitNow(p)).sort((a,b)=>a.nm.localeCompare(b.nm));
+ $('sit1').innerHTML=ab.map(p=>{const r=abOn(p);return`<div class="row"><div class="grow"><b>${esc(p.nm)}</b><span class="tag">ABANDONO (AUTOMÁTICO)</span><br><small>${esc(p.fn)} · sem bater ponto desde ${br(r.a)} · ${r.n} dias úteis de falta</small></div><button class="btn ghost" data-av="${esc(p.id)}">Mudar</button></div>`}).join('')+c.map(p=>`<div class="row"><div class="grow"><b>${esc(p.nm)}</b><span class="tag">${esc(SIT[p.situacao.tipo]?.t.toUpperCase()||'')}</span><br><small>${esc(p.fn)} · ${esc(sitTxt(p.situacao))}</small></div><button class="btn ghost" data-av="${esc(p.id)}">Mudar</button></div>`).join('')||'<p class="note">Ninguém com situação agora. Quem voltou (passou a data de volta ou voltou a bater ponto) já conta como ativo.</p>'}
 function renderFer(){const y=+S.month.slice(0,4);$('fer-t').textContent='Feriados de '+y;
  const au=autoHol(y).map(([d,n,f])=>({d,n,f,auto:1})),cu=Object.entries(S.C.feriados||{}).filter(([d])=>d.startsWith(y+'-')).map(([d,n])=>({d,n}));
  $('fer').innerHTML=[...au,...cu].sort((a,b)=>a.d.localeCompare(b.d)).map(x=>{const on=!!hol(x.d)&&(!x.auto||!(S.C.feriados||{})[x.d]);return`<div class="row"><div class="grow"><b>${br(x.d)} · ${WD[dow(x.d)].toLowerCase()}</b> ${esc(x.n)}<br><small>${x.auto?(x.f?'Ponto facultativo nacional':'Automático'):'Adicionado por você'}</small></div>
  ${x.auto?`<label class="chip${on?' on':''}"><input type="checkbox" data-fh="${x.d}" data-fac="${x.f?1:0}"${on?' checked':''}> Conta como feriado</label>`:`<button class="btn ghost" data-fdel="${x.d}">Remover</button>`}</div>`}).join('')}
-const SEED1612={desde:'2026-12-16',fim:[null,'15:45','16:45','16:45','15:45','15:45',null],alm:60,tol:10,sab:100};
+const SEED1612={desde:'2026-12-16',fim:[null,'16:24','16:24','16:24','16:24','16:24',null],alm:60,tol:10,sab:100};
 function seedJor(){if(!S.edit||!db||!S.ok.C||S.C.seed1612)return;S.C.seed1612=true;const l=(S.C.jornadas||[]).filter(x=>x.desde!==SEED1612.desde);l.push(SEED1612);save('config/geral',{...S.C,jornadas:l,seed1612:true}).catch(()=>{S.C.seed1612=false})}
 function renderJor(){const J=JOR(today),ps=[...(S.C.jornadas||[])].sort((a,b)=>a.desde.localeCompare(b.desde));
  $('jorl').innerHTML=ps.length?'<p class="note" style="margin:10px 0 6px">Jornadas por período (a mais recente vale a partir da data):</p>'+ps.map(x=>`<div class="row"><div class="grow"><b>A partir de ${br(x.desde)}/${x.desde.slice(0,4)}</b><br><small>${[1,2,3,4,5,6,0].map(i=>WD[i].toLowerCase()+' '+(x.fim[i]||'folga')).join(' · ')} · sábado ${x.sab==100?'100%':'50%'}</small></div><button class="btn ghost" data-jdel="${x.desde}">Remover</button></div>`).join(''):'';

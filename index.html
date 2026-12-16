@@ -602,6 +602,7 @@ function eqAgg(iso){const ef=efDe(iso),pm={};for(const p of people())pm[p.id]=p;
  for(const e of ef.w.equipes||[]){const o={nome:e.nome,dev:0,veio:0,f:0,af:0,vag:0,fl:[],sv:[],resp:(e.resp||[]).filter(r=>r&&r[0]&&/ENCARREG/.test(norm(r[1]||''))&&!/GERAL/.test(norm(r[1]||''))).map(r=>nm(r[0]))};
   for(const g0 of e.grupos||[]){const g={nome:g0.nome,dev:0,veio:0,f:0,af:0,vag:0};for(const l of g0.linhas||[]){if(l.pid)one(l.pid,o,g);else if(l.vaga){g.vag++;o.vag++}}if(g.dev||g.af||g.vag)o.sv.push(g)}
   out.push(o)}
+ (ef.w.equipes||[]).forEach((e,i)=>{const o=out[i],g={nome:'Responsável da equipe',dev:0,veio:0,f:0,af:0,vag:0};for(const r of e.resp||[]){const k=r&&r[0]&&norm(r[0]);const q=k&&Object.values(pm).find(p=>!vis.has(p.id)&&norm(p.nome||p.nm||'')===k);if(q)one(q.id,o,g)}if(g.dev||g.af)o.sv.push(g)});
  const sem={nome:'Sem equipe',dev:0,veio:0,f:0,af:0,vag:0,fl:[],sv:[],resp:[],sem:true},sg={nome:'Fora das equipes do efetivo',dev:0,veio:0,f:0,af:0,vag:0};
  for(const p of people())if(!vis.has(p.id)&&!p.oculto&&cat(p)==='D')one(p.id,sem,sg);if(sem.dev||sem.af){sem.sv.push(sg);out.push(sem)}
  return{out,ef}}

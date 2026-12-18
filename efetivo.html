@@ -219,7 +219,7 @@ window.SITE=true;
  window.SITE_NEWPW=async password=>{const{error}=await SB.auth.updateUser({password});if(error)throw error;await SB.rpc('senha_trocada')};
  const fn=async body=>{const{data,error}=await SB.functions.invoke('usuarios',{body});if(error){let m=error.message;try{const j=await error.context.json();m=j.erro||m}catch{}throw new Error(m)}return data};
  window.SITE_ATESTADO=async body=>{const{data,error}=await SB.functions.invoke('atestado',{body});if(error){let m=error.message;try{const j=await error.context.json();m=j.erro||m}catch{}throw new Error(m)}return data};
- window.SITE_EDITORES={list:async()=>{const{data,error}=await SB.from('editores').select('email,admin,trocar_senha,ponto,efetivo').order('email');if(error)throw error;return data},
+ window.SITE_EDITORES={list:async()=>{const{data,error}=await SB.from('editores').select('email,admin,trocar_senha,ponto,efetivo,atestado,valores').order('email');if(error)throw error;return data},
   perm:async(email,v)=>{const{error}=await SB.from('editores').update(v).eq('email',email);if(error)throw error},
   save:(email,senha)=>fn({acao:'cadastrar',email,senha}),remove:email=>fn({acao:'remover',email})};
  const dl={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return{status:'saved'}}};
@@ -295,22 +295,24 @@ const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clear
 const W=()=>ST.semanas[ST.atual],days=()=>DAYS.map((_,i)=>addD(ST.atual,i));
 const mob=()=>matchMedia('(max-width:760px)').matches;
 // status da semana: o que vale para a pessoa e até quando
-function status(p){const ds=days(),a=ds[0],z=ds[5];
- if(p.d&&p.d<a)return{k:'dm',t:'Desligado',d:p.d,txt:'DESLIGADO '+brY(p.d)};
+const REF=()=>{const t=isoOf(new Date()),a=ST.atual,z=addD(a,6);return t>=a&&t<=z?t:a};
+function status(p){const ds=days(),a=ds[0],z=ds[5],r=REF();
+ if(p.d&&p.d<r)return{k:'dm',t:p.d<a?'Desligado':'Saiu',d:p.d,em:1,txt:(p.d<a?'DESLIGADO ':'SAIU EM ')+brY(p.d)};
  if(p.d)return{k:p.d<=z?'dm':'av',t:p.d<=z?'Sai nesta semana':'Aviso',d:p.d,txt:'AVISO ATÉ '+brY(p.d)};
  const fo=(W()&&W().fora||{})[p.id];if(fo&&SIT[fo])return{k:'si',t:SIT[fo][1],d:'',txt:SIT[fo][1].toUpperCase()+' (NESTA SEMANA)',fo:1};
- if(!(p.s&&p.s.tipo)&&p.av)return p.av<a?{k:'dm',t:'Aviso terminou',d:p.av,txt:'AVISO TERMINOU '+brY(p.av)}:{k:'av',t:'Aviso',d:p.av,txt:'AVISO ATÉ '+brY(p.av)};
- const s=p.s;if(s&&SIT[s.tipo]&&(!s.ate||s.ate>=a)&&(!s.desde||s.desde<=z)){const av=s.tipo==='aviso';return{k:av?'av':'si',t:av?'Aviso':SIT[s.tipo][1],d:s.ate,txt:(av?'AVISO':SIT[s.tipo][1].toUpperCase())+(s.ate?' ATÉ '+brY(s.ate):'')}}
+ if(!(p.s&&p.s.tipo)&&p.av)return p.av<r?{k:'dm',t:'Saiu',d:p.av,em:1,txt:'AVISO TERMINOU '+brY(p.av)}:{k:'av',t:'Aviso',d:p.av,txt:'AVISO ATÉ '+brY(p.av)};
+ const s=p.s;if(s&&SIT[s.tipo]&&(!s.ate||s.ate>=r)&&(!s.desde||s.desde<=z)){const av=s.tipo==='aviso';return{k:av?'av':'si',t:av?'Aviso':SIT[s.tipo][1],d:s.ate,txt:(av?'AVISO':SIT[s.tipo][1].toUpperCase())+(s.ate?' ATÉ '+brY(s.ate):'')}}
  return null}
-const badge=p=>{const s=status(p);return s?`<span class="badge ${s.k}">${esc(s.t)}${s.d?`<small>até ${br(s.d)}/${s.d.slice(2,4)}</small>`:''}</span>`:''};
+const badge=p=>{const s=status(p);return s?`<span class="badge ${s.k}">${esc(s.t)}${s.d?`<small>${s.em?'em':'até'} ${br(s.d)}/${s.d.slice(2,4)}</small>`:''}</span>`:''};
 function funcs(){return[...new Set(Object.values(P).map(p=>p.f))].sort()}
 // abandono lançado na folha também fica fora das equipes (não aparece em sem equipe)
 const FORA=()=>{const f={...(W().fora||{})},fim=addD(ST.atual,6);for(const[k,p]of Object.entries(P))if(!f[k]&&p.s&&p.s.tipo==='abandono'&&(!p.s.ate||p.s.ate>=ST.atual)&&(!p.s.desde||p.s.desde<=fim))f[k]='abandono';for(const[k,p]of Object.entries(P))if(!f[k]&&abRuns(p).some(r=>!r.b&&r.a<=fim))f[k]='abandono';return f},FTIPOS=['ferias','atestado','afastado','abandono'];
 function setFora(k,t){const w=W();if(t){(w.fora??={})[k]=t}else if(w.fora){delete w.fora[k];if(!Object.keys(w.fora).length)delete w.fora}}
 function alocados(w){const m={};for(const e of w.equipes)for(const g of e.grupos)for(const l of g.linhas)if(l.pid)m[l.pid]={e,g};return m}
-function ativos(){const d0=ST.atual;return Object.entries(P).filter(([k,p])=>!(p.d&&p.d<d0))}
+function ativos(){const d0=REF();return Object.entries(P).filter(([k,p])=>!(p.d&&p.d<d0))}
 function rowsOf(e){return e.grupos.flatMap(g=>g.linhas)}
-function rodape(e){const m={};for(const l of rowsOf(e)){const f=l.pid?P[l.pid].f:l.vaga;const x=m[f]??={n:0,v:0};l.pid?x.n++:x.v++}return Object.entries(m).sort((a,b)=>b[1].n+b[1].v-a[1].n-a[1].v||a[0].localeCompare(b[0]))}
+const foi=l=>!!(l.pid&&P[l.pid]&&P[l.pid].d&&P[l.pid].d<REF()),viv=l=>!!l.pid&&!foi(l);
+function rodape(e){const m={};for(const l of rowsOf(e)){if(foi(l))continue;const f=l.pid?P[l.pid].f:l.vaga;const x=m[f]??={n:0,v:0};l.pid?x.n++:x.v++}return Object.entries(m).sort((a,b)=>b[1].n+b[1].v-a[1].n-a[1].v||a[0].localeCompare(b[0]))}
 const cell=(p,d)=>{const s=st(p,d);return s?`<span class="st ${s}">${s}</span>`:'<span class="st v">·</span>'};
 const dcell=(p,d,l,gi,li)=>{const o=(l.obs||{})[d];if(!EDIT&&!o)return cell(p,d);return`<button class="dn${o?' has':''}" data-a="note" data-g="${gi}" data-l="${li}" data-d="${d}" title="${o?esc(o):'Adicionar observação'}" aria-label="${o?'Observação: '+esc(o):'Adicionar observação'}">${cell(p,d)}${o?'<i class="nb" aria-hidden="true"></i>':''}</button>`};
 const curEq=()=>W().equipes.find(x=>x.id===(mob()?ST.meq:ST.tab));
@@ -334,7 +336,7 @@ function addSelects(gi){const al=alocados(W()),liv=ativos().filter(([k])=>!al[k]
  `<select data-a="av" data-g="${gi}" aria-label="Adicionar vaga"><option value="">+ Vaga a contratar</option>${funcs().map(f=>`<option value="${esc(f)}">${esc(cap(f))}</option>`).join('')}</select>`]}
 function equipe(e){const ds=days(),w=W();let n=0;
  let h=mob()?`<div class="mchips">${w.equipes.map(x=>`<button data-meq="${x.id}" aria-selected="${x.id===e.id}">${esc(cap(x.nome))}</button>`).join('')}<button data-t="nova">+ Nova</button></div>`:'';
- const tot=rowsOf(e),np=tot.filter(l=>l.pid).length;
+ const tot=rowsOf(e).filter(l=>!foi(l)),np=tot.filter(l=>l.pid).length;
  h+=`<div class="card"><div class="eqhead"><div><h2 data-a="ren" title="Dois cliques para renomear">${esc(cap(e.nome))}</h2><p class="note" style="margin:2px 0 0">${np} pessoas · ${tot.length-np} vagas a contratar · ${e.grupos.length} serviços</p></div>
  <div class="sp"><span class="mvb" role="group" aria-label="Ordem da equipe"><button data-a="eqmv" data-d="-1" ${w.equipes[0]===e?"disabled":""} title="Passar a equipe para a esquerda">← Mover</button><button data-a="eqmv" data-d="1" ${w.equipes.at(-1)===e?"disabled":""} title="Passar a equipe para a direita">Mover →</button></span>${mob()?`<button class="btn g" data-a="prm">Imprimir</button>`:''}<button class="btn" data-a="ren2">Renomear</button></div></div>
  ${mob()?`<details class="rd"><summary>Responsáveis (${e.resp.length})</summary>`:''}<div class="rlab">Responsáveis <button class="radd" data-a="ra">+ adicionar</button></div><div class="resp2">${e.resp.map((r,i)=>`<div class="rc"><small>${esc(cap(r[1]))}</small><b class="fit2">${esc(cap(r[0]))}</b><button data-a="rr" data-i="${i}" aria-label="Tirar responsável">×</button></div>`).join('')}${mob()?`<button class="rc add2" data-a="ra">+ Adicionar responsável</button>`:''}</div>${mob()?'</details>':''}`;
@@ -368,7 +370,7 @@ const AREA=f=>{f=nrm(f);return /engenh|edifica|estagi|projet/.test(f)?'ENGENHARI
 const SITK=[['av','AVISO PRÉVIO'],['fe','FÉRIAS'],['at','ATESTADO'],['af','AFASTADO'],['ab','ABANDONO'],['dm','SAINDO / AVISO VENCIDO']];
 function sitKey(p){const s=status(p);if(!s)return null;if(s.k==='av')return'av';if(s.k==='dm')return'dm';const t=FORA()[p.id]||p.s&&p.s.tipo;return t==='ferias'?'fe':t==='atestado'?'at':t==='afastado'?'af':t==='abandono'?'ab':null}
 function quadroData(){const w=W(),al=alocados(w),at=ativos();const dir=at.filter(([k,p])=>!isI(p)),ind=at.filter(([k,p])=>isI(p));
- const ap=[];for(const e of w.equipes)for(const g of e.grupos)ap.push([e.nome,g.nome,g.linhas.filter(l=>l.pid).length,g.linhas.filter(l=>!l.pid).length]);
+ const ap=[];for(const e of w.equipes)for(const g of e.grupos)ap.push([e.nome,g.nome,g.linhas.filter(viv).length,g.linhas.filter(l=>!l.pid).length]);
  const fo=FORA(),rmS=respMap(),semD=dir.filter(([k,p])=>!al[k]&&!fo[k]&&!rmS[nrm(p.n).trim()]).length;if(semD)ap.push(['SEM EQUIPE','DIRETOS SEM SERVIÇO',semD,0]);
  for(const t of FTIPOS){const n=at.filter(([k])=>!al[k]&&fo[k]===t).length;if(n)ap.push(['FORA DE SERVIÇO',SIT[t][1].toUpperCase(),n,0])}
  const ar={};for(const[k,p]of ind)if(!fo[k]||al[k])ar[AREA(p.f)]=(ar[AREA(p.f)]||0)+1;for(const a of['ADMINISTRATIVO','ALMOXARIFE','ENGENHARIA','LÍDER DE EQUIPE','SEGURANÇA DO TRABALHO','OPERACIONAL'])if(ar[a]!=null||a!=='SEGURANÇA DO TRABALHO')ap.push(['INDIRETO',a,ar[a]||0,0]);
@@ -399,18 +401,18 @@ function printQuadro(){const q=quadroData(),ds=days();const T=(cap,hd,rows,cw)=>
  <table class="pt" style="table-layout:auto"><thead><tr><th colspan="3">SITUAÇÃO DO PESSOAL NA SEMANA</th></tr><tr><th style="width:150px">SITUAÇÃO</th><th style="width:50px">QUANT.</th><th>QUEM</th></tr></thead><tbody>${sr}</tbody></table></div>`;setTimeout(()=>print(),60)}
 function resumo(){const w=W(),al=alocados(w),at=ativos(),ds=days();const dir=at.filter(([k,p])=>!isI(p)),ind=at.filter(([k,p])=>isI(p));
  const vagas=w.equipes.flatMap(e=>rowsOf(e).filter(l=>l.vaga)),fo=FORA(),rmS=respMap(),sem=dir.filter(([k,p])=>!al[k]&&!fo[k]&&!rmS[nrm(p.n).trim()]);
- const last=[...ds].reverse().find(d=>hasRep(d)&&!hol(d));let hp=0,hf=0;if(last)for(const[k,p]of at){const s=st(p,last);if(s==='P')hp++;if(s==='F')hf++}
+ const last=[...ds].reverse().find(d=>hasRep(d)&&!hol(d));let hp=0,hf=0;if(last)for(const[k,p]of at){if(p.d&&p.d<last)continue;hf++;if(st(p,last)==='P')hp++}
  let h=`<div class="hero"><div class="hl"><small>Efetivo da semana</small><b>${at.length}</b><div class="split"><span><i class="dot d1"></i>${dir.length} diretos</span><span><i class="dot d2"></i>${ind.length} indiretos</span></div><div class="sbar"><i style="width:${dir.length/at.length*100}%"></i></div></div>
- <div class="hs"><div class="hk"><b>${vagas.length}</b><span>vagas a contratar</span></div><div class="hk r"><b>${sem.length}</b><span>diretos sem equipe</span></div>${last?`<div class="hk"><b>${hp}<small> / ${hp+hf}</small></b><span>presentes em ${br(last)}</span></div>`:''}</div></div>`;
+ <div class="hs"><div class="hk"><b>${vagas.length}</b><span>vagas a contratar</span></div><div class="hk r"><b>${sem.length}</b><span>diretos sem equipe</span></div>${last?`<div class="hk"><b>${hp}<small> / ${hf}</small></b><span>presentes em ${br(last)}</span></div>`:''}</div></div>`;
  h+=quadro();
- h+=`<div class="card"><h2>Equipes</h2><p class="note">Toque numa equipe para abrir.</p><div class="eqg">${w.equipes.map(e=>{const r=rowsOf(e),n=r.filter(l=>l.pid).length,v=r.length-n;let f=0;if(last)for(const l of r)if(l.pid&&st(P[l.pid],last)==='F')f++;
+ h+=`<div class="card"><h2>Equipes</h2><p class="note">Toque numa equipe para abrir.</p><div class="eqg">${w.equipes.map(e=>{const r=rowsOf(e).filter(l=>!foi(l)),n=r.filter(l=>l.pid).length,v=r.length-n;let f=0;if(last)for(const l of r)if(l.pid&&st(P[l.pid],last)==='F')f++;
   return`<button class="eqc" data-meq="${e.id}"><div class="et">${esc(cap(e.nome))}</div><div class="en"><b>${n}</b><span>pessoas</span></div><div class="ech">${v?`<span class="ch v">${v} a contratar</span>`:''}${f?`<span class="ch f">${f} faltas em ${br(last)}</span>`:''}<span class="ch">${e.grupos.length} serviços</span></div><div class="ebar"><i style="width:${r.length?n/r.length*100:0}%"></i></div></button>`}).join('')}</div></div>`;
  const fs=[...new Set(at.map(([k,p])=>p.f).concat(vagas.map(v=>v.vaga)))];
- const rows=fs.map(f=>{const ps=at.filter(([k,p])=>p.f===f),ce=w.equipes.map(e=>[e.nome,rowsOf(e).filter(l=>l.pid&&P[l.pid].f===f).length]).filter(x=>x[1]),s=ps.filter(([k])=>!al[k]&&!fo[k]).length,v=vagas.filter(x=>x.vaga===f).length;return{f,I:isI({f}),t:ps.length,ce,s,v}});
+ const rows=fs.map(f=>{const ps=at.filter(([k,p])=>p.f===f),ce=w.equipes.map(e=>[e.nome,rowsOf(e).filter(l=>viv(l)&&P[l.pid].f===f).length]).filter(x=>x[1]),s=ps.filter(([k])=>!al[k]&&!fo[k]).length,v=vagas.filter(x=>x.vaga===f).length;return{f,I:isI({f}),t:ps.length,ce,s,v}});
  const card=x=>{const a=x.t-x.s,T=Math.max(1,x.t+x.v);return`<div class="cc"><div class="ct"><span>${esc(cap(x.f))}</span><b>${x.t}</b></div><div class="cb"><i style="width:${a/T*100}%"></i><s style="width:${x.s/T*100}%"></s><u style="width:${x.v/T*100}%"></u></div><div class="cl">${x.ce.map(([n,c])=>`<span>${esc(cap(n))} <b>${c}</b></span>`).join('')}${x.s?`<span class="${x.I?'':'bad'}">sem equipe <b>${x.s}</b></span>`:''}${x.v?`<span class="vv">contratar <b>${x.v}</b></span>`:''}</div></div>`};
  const D=rows.filter(x=>!x.I).sort((a,b)=>b.t+b.v-a.t-a.v),I=rows.filter(x=>x.I).sort((a,b)=>b.t-a.t||a.f.localeCompare(b.f));
  h+=`<div class="card"><h2>Resumo por cargo</h2><p class="note"><b class="ok2">■</b> em equipe <b class="sm2">■</b> sem equipe <b class="vg2">■</b> a contratar</p><h3 class="sec">Diretos · ${dir.length}</h3><div class="cgrid">${D.map(card).join('')}</div><details class="ind"><summary>Indiretos · ${ind.length} pessoas em ${I.length} cargos</summary><div class="cgrid">${I.map(card).join('')}</div></details></div>`;
- h+=`<div class="card"><h2>Resumo por serviço</h2><p class="note">Pessoas, vagas e faltas da semana em cada serviço.</p>${w.equipes.map(e=>`<h3 class="sec">${esc(cap(e.nome))}</h3><div class="sl">${e.grupos.map(g=>{const ps=g.linhas.filter(l=>l.pid),f=ps.reduce((a,l)=>a+ds.filter(d=>st(P[l.pid],d)==='F').length,0),v=g.linhas.length-ps.length;
+ h+=`<div class="card"><h2>Resumo por serviço</h2><p class="note">Pessoas, vagas e faltas da semana em cada serviço.</p>${w.equipes.map(e=>`<h3 class="sec">${esc(cap(e.nome))}</h3><div class="sl">${e.grupos.map(g=>{const ps=g.linhas.filter(viv),f=ps.reduce((a,l)=>a+ds.filter(d=>st(P[l.pid],d)==='F').length,0),v=g.linhas.filter(l=>!l.pid).length;
   return`<div class="sr"><span class="sn">${esc(cap(g.nome))}</span><span class="sv"><b>${ps.length}</b> ${ps.length===1?'pessoa':'pessoas'}</span>${v?`<span class="ch v">+${v} vaga${v>1?'s':''}</span>`:''}${f?`<span class="ch f">${f} falta${f>1?'s':''}</span>`:''}</div>`}).join('')}</div>`).join('')}</div>`;
  return h}
 function respMap(){const m={};for(const e of W().equipes)for(const r of e.resp||[])if(r&&r[0])(m[nrm(r[0]).trim()]??=[]).push(cap(e.nome));return m}

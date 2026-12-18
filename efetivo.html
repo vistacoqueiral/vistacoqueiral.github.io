@@ -110,7 +110,7 @@ tr.vaga td{background:#FFF1CC;border-bottom-color:#F3DC9A}tr.vaga td:first-child
  .mgrp{margin:16px 0 8px;display:flex;align-items:center;gap:8px}.mgrp .gname{flex:1;background:var(--limec);border-radius:12px 0;padding:6px 8px}
  .pc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 10px;margin-bottom:8px}
  .pc .top{display:flex;gap:10px;align-items:flex-start}.pc>.nm.fit{font-size:13px;font-weight:600;text-overflow:ellipsis}.pc .no{display:inline-block;min-width:22px;color:var(--mut);font-weight:500}.pc .top2{display:flex;align-items:center;gap:8px;margin-top:2px}.pc .top2 .sub{flex:1;margin:0 0 0 22px}.pc .top2 .kebab{height:28px;width:34px}.pc .who{flex:1;min-width:0}.pc .sub .badge{flex-direction:row;gap:4px;vertical-align:middle;margin-left:4px}.pc .nm{font-size:14.5px}.pc .sub{color:var(--mut);font-size:12px;margin-top:2px}
- .pc .days{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:10px}.pc .days div{text-align:center;font-size:10px;color:var(--mut)}.pc .days .st{width:100%;margin-top:2px;height:26px}
+ .pc .days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}.pc .days div{text-align:center;font-size:10px;color:var(--mut)}.pc .days .st{width:100%;margin-top:2px;height:26px}
  .pc.vaga{border:1px solid #E3C46B;border-left:5px solid #E3B341;background:#FFF1CC;padding:6px 10px}.pc.vaga .vl{display:flex;align-items:center;gap:0}.pc.vaga .vt{flex:1;font-size:12px;font-weight:600;color:var(--A)}.pc.vaga .kebab{height:28px;width:34px}
  .madd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}.madd select{width:100%;border:1px dashed #C9CED2;border-radius:10px;padding:9px;background:#fff;color:var(--mut);font-size:13px}
  .bnav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:10}
@@ -157,7 +157,7 @@ details.ind{margin-top:14px}details.ind summary{cursor:pointer;font-weight:600;c
 .fbars{display:grid;gap:10px}.fbt{display:flex;justify-content:space-between;font-size:13px}.fbt em{font-style:normal;color:var(--A)}
 .fbb{display:flex;height:10px;border-radius:6px;background:var(--line2);overflow:hidden;margin-top:4px}.fbb i{background:var(--g2)}.fbb u{background:#E3B341}
 .tot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;border-top:1px solid var(--line2);padding-top:12px;text-align:center}.tot b{display:block;font-size:22px}.tot span{font-size:11.5px;color:var(--mut)}
-.days7{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;align-items:end}
+.days7{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end}
 .dcol{text-align:center;display:grid;gap:3px}.dbar{height:120px;border-radius:10px;background:var(--line2);display:flex;flex-direction:column-reverse;overflow:hidden;position:relative}
 .dbar i{background:var(--g2);display:block}.dbar u{background:#E8A39C;display:block}.dbar span{margin:auto;font-size:11px;font-weight:700;color:var(--S)}
 .dcol b{font-size:16px}.dcol em{font-style:normal;font-size:11px;color:var(--F);font-weight:700}.dcol small{font-size:10.5px;color:var(--mut);line-height:1.2}
@@ -234,7 +234,9 @@ window.SITE=true;
 <div class="bar">
  <div class="wk"><button id="prev" aria-label="Semana anterior">‹</button><span id="wkl"></span><button id="next" aria-label="Próxima semana">›</button></div>
  <button class="btn l dk" id="mk">Montar a próxima semana</button>
+ <button class="btn dk" id="und" title="Desfazer (Ctrl+Z)">↶ Desfazer</button><button class="btn dk" id="red" title="Refazer (Ctrl+Y)">↷ Refazer</button>
  <button class="btn g dk" id="pr">Imprimir esta equipe</button>
+ <button class="btn q dk" id="dlw" style="display:none">Apagar esta semana</button>
  <button class="btn dk" id="pra">Imprimir todas</button>
  <div class="auto" id="info"></div>
  <span class="auto dk" id="svd" style="margin-left:auto"></span>
@@ -250,7 +252,7 @@ window.SITE=true;
 <div id="print"></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
-const DAYS=['SEG','TER','QUA','QUI','SEX','SÁB'],$=id=>document.getElementById(id);
+const DAYS=['SEG','TER','QUA','QUI','SEX','SÁB','DOM'],$=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const iso=d=>d.toISOString().slice(0,10),addD=(s,n)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return iso(d)};
 const br=s=>s?s.slice(8,10)+'/'+s.slice(5,7):'',brY=s=>s?br(s)+'/'+s.slice(0,4):'';
@@ -258,7 +260,7 @@ const cap=s=>String(s||'').toLowerCase().replace(/\s+/g,' ').trim().replace(/(^|
 const FN={'AUXILIAR':'Aux.','ENCARREGADO':'Enc.','ASSISTENTE':'Assist.'};
 const fnc=f=>cap(f).replace(/^(Auxiliar|Encarregado|Assistente) /,(m,a)=>FN[a.toUpperCase()]+' ').replace(/ de Seg do Trabalho/,' Seg. Trab.');
 // ---------- dados ao vivo (mesmo banco do site de presença) ----------
-let P={},IND=new Set(),RAW={P:{},D:{},C:{},E:{}},EDIT=false,db=null,LOADED=false;
+let P={},IND=new Set(),RAW={P:{},D:{},C:{},E:{}},EDIT=false,CAN=false,db=null,LOADED=false;
 const isI=p=>IND.has(p.f);
 const SIT={ferias:['FE','Férias'],atestado:['AT','Atestado'],afastado:['AF','Afastado'],abandono:['AB','Abandono'],aviso:['','Aviso prévio'],transferido:['TR','Transferido']};
 const isoOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -271,7 +273,7 @@ function sitOn(p,d){const s=p.s;if(!(s&&SIT[s.tipo]&&s.tipo!=='aviso'&&(!s.desde
 // mesma regra da página de presença: P presente, F falta, D desligado, FER feriado, FE/AT/AF/AB situação
 function st(p,d){const r=RAW.D[d];const man=r&&r.manual&&r.manual[p.id];if(man)return man;const h=hol(d);
  if(!r){if(!h||(p.d&&d>p.d))return'';return'FER'}
- if(p.d&&d>p.d)return'D';if(p.a&&d<p.a)return'';if((p.pis||[]).some(x=>(r.marcas||{})[x]))return'P';const si=sitOn(p,d);if(si)return h&&si.tipo==='abandono'?'FER':SIT[si.tipo][0];if(/ESTAGI/i.test(p.f||''))return'';if(!h&&abAuto(p,d))return'AB';return h?'FER':'F'}
+ if(p.d&&d>p.d)return'D';if(p.a&&d<p.a)return'';if((p.pis||[]).some(x=>(r.marcas||{})[x]))return'P';if(new Date(d+'T12:00:00Z').getUTCDay()===0)return h?'FER':'';const si=sitOn(p,d);if(si)return h&&si.tipo==='abandono'?'FER':SIT[si.tipo][0];if(/ESTAGI/i.test(p.f||''))return'';if(!h&&abAuto(p,d))return'AB';return h?'FER':'F'}
 // abandono automático (mesma regra da folha): 5 dias úteis seguidos de falta
 const ABN=5;let _ab=new Map(),_abK='';
 function abRuns(p){const k=Object.keys(RAW.D).length+'|'+Object.keys(P).length;if(k!==_abK){_ab=new Map();_abK=k}if(_ab.has(p.id))return _ab.get(p.id);const out=[];_ab.set(p.id,out);if(/ESTAGI/i.test(p.f||''))return out;
@@ -290,7 +292,7 @@ function syncWeeks(){const ws={};for(const[k,v]of Object.entries(RAW.E))if(/^\d{
  for(const k of Object.keys(pending))ws[k]=ST.semanas[k];ST.semanas=ws;const ks=Object.keys(ws).sort();
  if(!ST.atual||!ws[ST.atual]){const hoje=WK(isoOf(new Date()));ST.atual=ws[hoje]?hoje:(ks.filter(k=>k<=hoje).pop()||ks[0]||null)}}
 // 18/12 (pedido de David): semana 21/12 = semana 14/12, menos as equipes já marcadas "- OK" na 21/12, que ficam como estão. Roda 1 vez, com cópia de segurança em efetivo/bkp-2026-12-21.
-let mgRun=false;async function mg2112(){const A=RAW.E['2026-12-14'],B=RAW.E['2026-12-21'],nx='2026-12-21';if(mgRun||!EDIT||!db||!A||!B||B.mg1412||RAW.E['bkp-2026-12-21'])return;mgRun=true;
+let mgRun=false;async function mg2112(){const A=RAW.E['2026-12-14'],B=RAW.E['2026-12-21'],nx='2026-12-21';if(mgRun||!CAN||!db||!A||!B||B.mg1412||RAW.E['bkp-2026-12-21'])return;mgRun=true;
  const ok=B.equipes.filter(e=>/-\s*OK\s*$/i.test(e.nome)),okp=new Set(ok.flatMap(e=>e.grupos.flatMap(g=>g.linhas.map(l=>l.pid).filter(Boolean)))),base=n=>n.replace(/\s*-\s*OK\s*$/i,'').trim();
  const c=JSON.parse(JSON.stringify(A)),used=new Set();let saiu=0;
  c.equipes=c.equipes.map(e=>{const o=ok.find(x=>base(x.nome)===e.nome);if(o){used.add(o);return JSON.parse(JSON.stringify(o))}
@@ -299,14 +301,23 @@ let mgRun=false;async function mg2112(){const A=RAW.E['2026-12-14'],B=RAW.E['202
  delete c.fora;c.mg1412=true;
  try{await db.doc('efetivo/bkp-2026-12-21').set(JSON.parse(JSON.stringify(B)));await db.doc('efetivo/'+nx).set(c);toast('Semana de 21/12 montada a partir da semana de 14/12 (equipes "OK" mantidas).'+(saiu?' '+saiu+' desligado(s) viraram vaga.':''))}catch(e){mgRun=false;toast('Não consegui montar a semana de 21/12: '+(e.message||e.code))}}
 const pending={};let saveT=null;
-function save(){if(!EDIT||!ST.atual||!W())return;if(JSON.stringify(W())===JSON.stringify(RAW.E[ST.atual]))return;$('svd').textContent='Salvando…';pending[ST.atual]=1;clearTimeout(saveT);saveT=setTimeout(flush,700)}
+const LOCK=k=>!!k&&addD(k,4)<=isoOf(new Date()),FUT=k=>!!k&&k>WK(isoOf(new Date()));
+const HIS={};let hRest=false;const hs=()=>HIS[ST.atual]??={u:[],r:[],cur:null};
+function track(){if(!ST.atual||!W())return;const h=hs(),j=JSON.stringify(W());if(h.cur===null){h.cur=j;return}if(j===h.cur)return;if(!hRest){h.u.push(h.cur);if(h.u.length>60)h.u.shift();h.r=[]}h.cur=j}
+function hBtns(){const h=ST.atual&&HIS[ST.atual],u=$('und'),r=$('red');if(!u)return;const on=EDIT&&!!W();u.style.display=r.style.display=on?'':'none';u.disabled=!(h&&h.u.length);r.disabled=!(h&&h.r.length);
+ const d=$('dlw');if(d){d.style.display=CAN&&FUT(ST.atual)&&W()?'':'none';d.textContent='Apagar esta semana';delete d.dataset.ok}}
+function undo(){const h=hs();if(!EDIT||!h.u.length)return;h.r.push(h.cur);h.cur=h.u.pop();ST.semanas[ST.atual]=JSON.parse(h.cur);hRest=true;render();hRest=false;toast('Alteração desfeita.')}
+function redo(){const h=hs();if(!EDIT||!h.r.length)return;h.u.push(h.cur);h.cur=h.r.pop();ST.semanas[ST.atual]=JSON.parse(h.cur);hRest=true;render();hRest=false;toast('Alteração refeita.')}
+async function delWeek(b){const k=ST.atual;if(!CAN||!FUT(k))return;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmar: apagar '+br(k)+'?';return}
+ try{clearTimeout(saveT);delete pending[k];await db.doc('efetivo/'+k).delete();delete ST.semanas[k];delete HIS[k];const ks=Object.keys(ST.semanas).sort();ST.atual=ks.filter(x=>x<k).pop()||ks[0]||null;render();toast('Semana de '+br(k)+' apagada.')}catch(e){toast('Não consegui apagar: '+(e.message||e.code))}}
+function save(){track();hBtns();if(!EDIT||!ST.atual||!W())return;if(JSON.stringify(W())===JSON.stringify(RAW.E[ST.atual]))return;$('svd').textContent='Salvando…';pending[ST.atual]=1;clearTimeout(saveT);saveT=setTimeout(flush,700)}
 async function flush(){for(const k of Object.keys(pending)){const w=ST.semanas[k];delete pending[k];try{await db.doc('efetivo/'+k).set(w);$('svd').textContent='Salvo'}catch(e){pending[k]=1;toast('Não consegui salvar: '+(e.message||e.code))}}}
 const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2800)};
 const W=()=>ST.semanas[ST.atual],days=()=>DAYS.map((_,i)=>addD(ST.atual,i));
 const mob=()=>matchMedia('(max-width:760px)').matches;
 // status da semana: o que vale para a pessoa e até quando
 const REF=()=>{const t=isoOf(new Date()),a=ST.atual,z=addD(a,6);return t>=a&&t<=z?t:a};
-function status(p){const ds=days(),a=ds[0],z=ds[5],r=REF();
+function status(p){const ds=days(),a=ds[0],z=ds.at(-1),r=REF();
  if(p.d&&p.d<r)return{k:'dm',t:p.d<a?'Desligado':'Saiu',d:p.d,em:1,txt:(p.d<a?'DESLIGADO ':'SAIU EM ')+brY(p.d)};
  if(p.d)return{k:p.d<=z?'dm':'av',t:p.d<=z?'Sai nesta semana':'Aviso',d:p.d,txt:'AVISO ATÉ '+brY(p.d)};
  const fo=(W()&&W().fora||{})[p.id];if(fo&&SIT[fo])return{k:'si',t:SIT[fo][1],d:'',txt:SIT[fo][1].toUpperCase()+' (NESTA SEMANA)',fo:1};
@@ -333,7 +344,7 @@ function tabs(){const w=W();if(!w.equipes.some(e=>e.id===ST.meq))ST.meq=w.equipe
  $('tabs').innerHTML=t.map(([k,n])=>`<button role="tab" aria-selected="${ST.tab===k}" data-t="${k}">${esc(n)}</button>`).join('')+(EDIT?`<button class="new" data-t="nova">+ Nova equipe</button>`:'');
  const m=mobTab();for(const b of $('bnav').children)b.setAttribute('aria-selected',b.dataset.m===m)}
 const mobTab=()=>ST.tab==='resumo'||ST.tab==='sem'?ST.tab:ST.tab==='perm'?'mais':'eq';
-function header(){const ds=days();$('wkl').innerHTML=`${br(ds[0])} a ${brY(ds[5])}<small>semana de seg a sáb</small>`;
+function header(){const ds=days();$('wkl').innerHTML=`${br(ds[0])} a ${brY(ds.at(-1))}<small>${CAN&&LOCK(ST.atual)?'🔒 semana encerrada · só leitura':'semana de seg a dom'}</small>`;
  const filled=ds.filter(d=>hasRep(d)).length;$('info').innerHTML=`<i></i>${filled?`Presença preenchida pelo ponto em ${filled} de 6 dias`:'Os dias se preenchem sozinhos quando o ponto for lançado'}`;
  const ks=Object.keys(ST.semanas).sort();$('prev').disabled=ST.atual===ks[0];$('next').disabled=ST.atual===ks.at(-1);
  $('pr').style.display=W().equipes.some(e=>e.id===ST.tab)?'':'none'}
@@ -396,7 +407,7 @@ function quadro(){const q=quadroData(),ds=days();const z=n=>n?'':' class="qz"';
  const fnr=`<tr class="gp"><td colspan="3">DIRETOS</td></tr>${fD.map(fr1).join('')}<tr class="gp"><td colspan="3">INDIRETOS</td></tr>${fI.map(fr1).join('')}`;
  const nAv=(q.si.av||[]).length;
  const sir=SITK.map(([k,t])=>{const l=q.si[k]||[];return`<tr${z(l.length)}><td><span class="sx ${k}">${t}</span>${l.length?`<span class="who">${l.sort((a,b)=>a.n.localeCompare(b.n)).map(p=>{const s=status(p);return`<span><b>${esc(cap(p.n))}</b> <i>${esc(fnc(p.f))}${s&&s.d?' · até '+br(s.d):''}</i></span>`}).join('')}</span>`:''}</td><td class="n">${l.length}</td></tr>`}).join('');
- return`<div class="card"><div class="qhead"><div><h2 style="margin:0">Resumo · apropriação de M.O.</h2><p class="note" style="margin:2px 0 0">Semana ${br(ds[0])} a ${brY(ds[5])} · conta quem está no efetivo (ativos) e as vagas.</p></div><button class="btn" data-a="prq">Imprimir resumo</button></div>
+ return`<div class="card"><div class="qhead"><div><h2 style="margin:0">Resumo · apropriação de M.O.</h2><p class="note" style="margin:2px 0 0">Semana ${br(ds[0])} a ${brY(ds.at(-1))} · conta quem está no efetivo (ativos) e as vagas.</p></div><button class="btn" data-a="prq">Imprimir resumo</button></div>
  <div class="qd"><div class="col"><table class="qt ap"><caption>RESUMO DE APROPRIAÇÃO</caption><thead><tr><th>APROPRIAÇÃO</th><th>ATIVIDADE</th><th>TOTAL</th><th>CONTRATAR</th></tr></thead><tbody>${ap}<tr class="qtot"><td colspan="2">TOTAL GERAL</td><td class="n">${q.tot}</td><td class="n">${q.nv||''}</td></tr></tbody></table><table class="qt apm"><caption>RESUMO DE APROPRIAÇÃO</caption><thead><tr><th>ATIVIDADE</th><th>TOTAL</th><th>CONTR.</th></tr></thead><tbody>${apm}<tr class="qtot"><td>TOTAL GERAL</td><td class="n">${q.tot}</td><td class="n">${q.nv||''}</td></tr></tbody></table></div>
  <div class="col"><table class="qt fu"><caption>RESUMO DE FUNCIONÁRIOS</caption><thead><tr><th>FUNÇÃO</th><th>QUANT.</th><th>CONTRATAR</th></tr></thead><tbody>${fnr}<tr class="qtot"><td>TOTAL DE MDO</td><td class="n">${q.tot}</td><td class="n">${q.nv||''}</td></tr></tbody></table>
  </div></div><div class="qc"><table class="qt"><caption>RESUMO DE CUSTO</caption><thead><tr><th>FUNÇÃO</th><th>QUANT.</th></tr></thead><tbody><tr><td>DIRETOS</td><td class="n">${q.dir}</td></tr><tr><td>INDIRETOS</td><td class="n">${q.ind}</td></tr><tr class="qtot"><td>TOTAL GERAL</td><td class="n">${q.tot}</td></tr></tbody></table>
@@ -406,13 +417,13 @@ function printQuadro(){const q=quadroData(),ds=days();const T=(cap,hd,rows,cw)=>
  const ap=q.ap.map(([e,g,n,v])=>`<tr><td class="c">${esc(e)}</td><td class="c">${esc(g)}</td><td class="c">${n}</td><td class="c">${v||''}</td></tr>`).join('')+`<tr><td class="c"><b>TOTAL GERAL</b></td><td></td><td class="c"><b>${q.tot}</b></td><td class="c"><b>${q.nv||''}</b></td></tr>`;
  const fr=q.fs.map(f=>`<tr><td class="c">${esc(f)}</td><td class="c">${q.fn[f]}</td><td class="c">${q.vg[f]||''}</td></tr>`).join('')+Object.keys(q.vg).filter(f=>!q.fn[f]).map(f=>`<tr><td class="c">${esc(f)}</td><td class="c">0</td><td class="c">${q.vg[f]}</td></tr>`).join('')+`<tr><td class="c"><b>TOTAL DE MDO</b></td><td class="c"><b>${q.tot}</b></td><td class="c"><b>${q.nv||''}</b></td></tr>`;
  const sr=SITK.map(([k,t])=>{const l=q.si[k]||[];return`<tr><td class="c">${t}</td><td class="c">${l.length}</td><td style="white-space:normal">${l.map(p=>{const s=status(p);return esc(p.n)+(s&&s.d?' (até '+brY(s.d)+')':'')}).join('; ')}</td></tr>`}).join('');
- $('print').innerHTML=`<div class="pg"><div class="ph"><div><h3>RESUMO · APROPRIAÇÃO DE M.O · OBRA VISTA COQUEIRAL</h3><div>Semana ${br(ds[0])} a ${brY(ds[5])}</div></div><div class="r">VICTA ENGENHARIA</div></div>
+ $('print').innerHTML=`<div class="pg"><div class="ph"><div><h3>RESUMO · APROPRIAÇÃO DE M.O · OBRA VISTA COQUEIRAL</h3><div>Semana ${br(ds[0])} a ${brY(ds.at(-1))}</div></div><div class="r">VICTA ENGENHARIA</div></div>
  <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:12px;align-items:start"><div>${T('RESUMO DE APROPRIAÇÃO',['APROPRIAÇÃO','ATIVIDADE','TOTAL','CONTRATAR'],ap,[22,52,11,15])}</div><div>${T('RESUMO DE FUNCIONÁRIOS',['FUNÇÃO','QUANT.','CONTRATAR'],fr,[62,17,21])}${T('RESUMO DE CUSTO',['FUNÇÃO','QUANT.'],`<tr><td class="c">DIRETOS</td><td class="c">${q.dir}</td></tr><tr><td class="c">INDIRETOS</td><td class="c">${q.ind}</td></tr><tr><td class="c"><b>TOTAL GERAL</b></td><td class="c"><b>${q.tot}</b></td></tr>`)}
  <table class="pt" style="margin-bottom:6px"><tbody><tr class="g"><td>TOTAL DE FUNCIONÁRIOS DIRETOS DA OBRA</td><td class="c">${q.dir}</td></tr><tr class="g"><td>TOTAL DE FUNCIONÁRIOS INDIRETOS DA OBRA</td><td class="c">${q.ind}</td></tr><tr class="g"><td>TOTAL DE VAGAS A CONTRATAR</td><td class="c">${q.nv}</td></tr><tr class="g"><td>TOTAL DE AVISOS</td><td class="c">${(q.si.av||[]).length}</td></tr></tbody></table></div></div>
  <table class="pt" style="table-layout:auto"><thead><tr><th colspan="3">SITUAÇÃO DO PESSOAL NA SEMANA</th></tr><tr><th style="width:150px">SITUAÇÃO</th><th style="width:50px">QUANT.</th><th>QUEM</th></tr></thead><tbody>${sr}</tbody></table></div>`;setTimeout(()=>print(),60)}
 function resumo(){const w=W(),al=alocados(w),at=ativos(),ds=days();const dir=at.filter(([k,p])=>!isI(p)),ind=at.filter(([k,p])=>isI(p));
  const vagas=w.equipes.flatMap(e=>rowsOf(e).filter(l=>l.vaga)),fo=FORA(),rmS=respMap(),sem=dir.filter(([k,p])=>!al[k]&&!fo[k]&&!rmS[nrm(p.n).trim()]);
- const last=[...ds].reverse().find(d=>hasRep(d)&&!hol(d));let hp=0,hf=0;if(last)for(const[k,p]of at){if(p.d&&p.d<last)continue;hf++;if(st(p,last)==='P')hp++}
+ const last=[...ds].reverse().find(d=>hasRep(d)&&!hol(d)&&new Date(d+'T12:00:00Z').getUTCDay()!==0);let hp=0,hf=0;if(last)for(const[k,p]of at){if(p.d&&p.d<last)continue;hf++;if(st(p,last)==='P')hp++}
  let h=`<div class="hero"><div class="hl"><small>Efetivo da semana</small><b>${at.length}</b><div class="split"><span><i class="dot d1"></i>${dir.length} diretos</span><span><i class="dot d2"></i>${ind.length} indiretos</span></div><div class="sbar"><i style="width:${dir.length/at.length*100}%"></i></div></div>
  <div class="hs"><div class="hk"><b>${vagas.length}</b><span>vagas a contratar</span></div><div class="hk r"><b>${sem.length}</b><span>diretos sem equipe</span></div>${last?`<div class="hk"><b>${hp}<small> / ${hf}</small></b><span>presentes em ${br(last)}</span></div>`:''}</div></div>`;
  h+=quadro();
@@ -434,9 +445,9 @@ function semEquipe(){const al=alocados(W()),fo=FORA(),srt=(a,b)=>isI(a[1])-isI(b
  const row=([k,p],F)=>`<div class="pc" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fff"><div style="flex:1;min-width:200px"><div class="nm">${esc(cap(p.n))}</div><div class="sub" style="color:var(--mut);font-size:12px">${esc(cap(p.f))} · ${isI(p)?'Indireto':'Direto'}${p.c?' · '+esc(p.c):''}</div></div>${badge(p)}<select class="sel" data-a="put" data-p="${k}" style="max-width:100%"><option value="">${F?'Mudar para…':'Colocar em…'}</option>${eqo}${F?'<optgroup label="Sem classificação"><option value="sem">Voltar para sem equipe</option></optgroup>':''}${sito(k)}</select></div>`;
  const rm=respMap(),isR=([k,p])=>rm[nrm(p.n).trim()],ld=l.filter(x=>!isI(x[1])&&!isR(x)),li=l.filter(x=>isI(x[1])&&!isR(x)),lr=l.filter(isR);
  return`<div class="card"><h2>Diretos sem equipe <span class="cnt2">${ld.length}</span></h2><p class="note">${ld.length?'Precisam ser classificados num serviço.':'Todos os diretos já estão em alguma equipe.'}</p>${ld.map(x=>row(x)).join('')}</div><details class="card indc"><summary><h2>Indiretos <span class="cnt2">${li.length}</span></h2><span class="note">Escritório, engenharia e encarregados. Normalmente ficam fora das equipes.</span></summary>${li.map(x=>row(x)).join('')||'<p class="note">Todos os indiretos já estão como responsáveis de alguma equipe.</p>'}</details>${lr.length?`<details class="card indc"><summary><h2>Responsáveis de equipe <span class="cnt2">${lr.length}</span></h2><span class="note">Já classificados: estão como responsáveis numa equipe.</span></summary>${lr.map(([k,p])=>`<div class="pc" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fff"><div style="flex:1;min-width:200px"><div class="nm">${esc(cap(p.n))}</div><div class="sub" style="color:var(--mut);font-size:12px">${esc(cap(p.f))}${p.c?' · '+esc(p.c):''}</div></div><span class="badge si">${esc(rm[nrm(p.n).trim()].join(', '))}</span></div>`).join('')}</details>`:''}${fl.length?`<div class="card"><h2>Fora de serviço nesta semana</h2><p class="note">Férias, atestado, afastamento ou abandono marcados no efetivo desta semana. Contam no resumo, fora das equipes.</p>${fl.map(x=>row(x,1)).join('')}</div>`:''}`}
-function perm(){return`<div class="card"><h2>Semana</h2><div class="add">${EDIT?`<button class="btn l" data-a="mk">Montar a próxima semana</button>`:''}<button class="btn" data-a="pra">Imprimir todas as equipes</button></div></div>
+function perm(){return`<div class="card"><h2>Semana</h2><div class="add">${CAN?`<button class="btn l" data-a="mk">Montar a próxima semana</button>`:''}${EDIT?`<button class="btn" data-a="und">↶ Desfazer</button><button class="btn" data-a="red">↷ Refazer</button>`:''}${CAN&&FUT(ST.atual)?`<button class="btn q" data-a="dlw">Apagar esta semana</button>`:''}<button class="btn" data-a="pra">Imprimir todas as equipes</button></div></div>
 <div class="card"><h2>Acesso</h2><p class="note">${EDIT?`Você está editando o efetivo como ${esc(window.SITE_ME||'')}.`:window.SITE_ME?`Você entrou como ${esc(window.SITE_ME)}, mas esse e-mail não tem permissão para montar o efetivo. Peça ao administrador.`:'Qualquer pessoa com o link vê o efetivo. Para montar ou mudar, entre com o seu e-mail.'}</p><div class="add"><a class="btn g" href="./#lancamento" style="text-decoration:none">${window.SITE_ME?'Abrir lançamento':'Entrar'}</a><a class="btn" href="./" style="text-decoration:none">Ver presença</a></div></div>`}
-function render(){_abK='';document.body.classList.toggle('ro',!EDIT);$('mk').style.display=EDIT?'':'none';$('acc').textContent=EDIT?'Sair':window.SITE_ME?'Sem permissão':'Entrar';
+function render(){_abK='';EDIT=CAN&&!LOCK(ST.atual);document.body.classList.toggle('ro',!EDIT);$('mk').style.display=CAN?'':'none';hBtns();$('acc').textContent=EDIT?'Sair':window.SITE_ME?'Sem permissão':'Entrar';
  if(!LOADED){$('main').innerHTML='<div class="card"><p class="note">Carregando os dados…</p></div>';return}
  if(!W()){$('tabs').innerHTML='';$('main').innerHTML=`<div class="card"><h2>Nenhum efetivo montado ainda</h2><p class="note">${EDIT?'Avise o administrador para criar a primeira semana.':'Ainda não há semanas montadas.'}</p></div>`;return}
  tabs();header();const m=mob();let h;
@@ -454,7 +465,7 @@ function fitGroup(sel,min){const es=[...document.querySelectorAll(sel)].filter(e
 function fitMob(){if(!mob())return;fitGroup('.qt.apm td.l',10.5);fitGroup('.qt.fu td.l',10.5);fitGroup('.qc .qhl td:first-child',10.5);fitGroup('.qc .who b',11.5);fitGroup('.pc>.nm',12);fitGroup('.mgrp .gname textarea',10.5);fitGroup('.qt.apm tr.gp td',11)}
 function fitAll(){for(const sel of ['#main .sheet .fit']){const es=[...document.querySelectorAll(sel)].filter(e=>e.offsetParent);es.forEach(e=>e.style.fontSize='');if(!es.length)continue;let f=parseFloat(getComputedStyle(es[0]).fontSize);let k=0;while(es.some(e=>e.scrollWidth>e.clientWidth+1)&&f>10.5&&k++<20){f-=.5;es.forEach(e=>e.style.fontSize=f+'px')}}}
 function printSheet(list){const ds=days();$('print').innerHTML=list.map(e=>{let n=0;const rp=rodape(e);
- return`<div class="pg"><div class="ph"><div><h3>APROPRIAÇÃO DE MÃO DE OBRA · OBRA VISTA COQUEIRAL</h3><div>MAPA DIÁRIO DE EQUIPES · semana ${br(ds[0])} a ${brY(ds[5])}</div><div class="eq">${esc(e.nome)}</div></div><div class="r">${e.resp.map(r=>`<b>${esc(r[0])}</b> · ${esc(r[1])}`).join('<br>')}</div></div>
+ return`<div class="pg"><div class="ph"><div><h3>APROPRIAÇÃO DE MÃO DE OBRA · OBRA VISTA COQUEIRAL</h3><div>MAPA DIÁRIO DE EQUIPES · semana ${br(ds[0])} a ${brY(ds.at(-1))}</div><div class="eq">${esc(e.nome)}</div></div><div class="r">${e.resp.map(r=>`<b>${esc(r[0])}</b> · ${esc(r[1])}`).join('<br>')}</div></div>
  <table class="pt"><colgroup><col style="width:22px"><col style="width:118px"><col style="width:52px"><col style="width:128px"><col style="width:64px"><col>${ds.map(()=>'<col style="width:34px">').join('')}</colgroup><thead><tr><th>Nº</th><th>FUNÇÃO</th><th>MATRÍCULA</th><th>STATUS</th><th>ADMISSÃO</th><th>NOME DOS FUNCIONÁRIOS</th>${ds.map((d,i)=>`<th>${DAYS[i]}<br>${br(d)}</th>`).join('')}</tr></thead><tbody>
  ${e.grupos.map(g=>`<tr class="g"><td colspan="${6+ds.length}">${esc(g.nome)}</td></tr>`+g.linhas.map(l=>{n++;if(!l.pid)return`<tr class="vg"><td class="c">${n}</td><td>${esc(l.vaga)}</td><td></td><td class="va">A CONTRATAR</td><td></td><td class="va">CONTRATAR ${esc(l.vaga)}</td>${ds.map(()=>'<td></td>').join('')}</tr>`;const p=P[l.pid],s=status(p);
   return`<tr><td class="c">${n}</td><td>${esc(p.f)}</td><td class="c">${esc(p.c)}</td><td style="font-weight:700">${s?esc(s.txt):''}</td><td class="c">${brY(p.a)}</td><td>${esc(p.n)}${l.nota?` <i style="font-weight:400">(${esc(l.nota)})</i>`:''}</td>${ds.map(d=>`<td class="c">${st(p,d)}${(l.obs||{})[d]?'*':''}</td>`).join('')}</tr>`}).join('')).join('')}</tbody></table>${(()=>{let m=0;const ob=[];e.grupos.forEach(g=>g.linhas.forEach(l=>{m++;if(l.pid&&l.obs)for(const d of ds)if(l.obs[d])ob.push([m,P[l.pid].n,d,l.obs[d]])}));return ob.length?`<table class="pt" style="margin-top:5px;table-layout:auto"><thead><tr><th colspan="4">OBSERVAÇÕES DO DIA (*)</th></tr><tr><th style="width:22px">Nº</th><th style="width:220px">NOME</th><th style="width:60px">DIA</th><th>OBSERVAÇÃO</th></tr></thead><tbody>${ob.map(([m,nm,d,o])=>`<tr><td class="c">${m}</td><td>${esc(nm)}</td><td class="c">${DAYS[ds.indexOf(d)]} ${br(d)}</td><td style="white-space:normal">${esc(o)}</td></tr>`).join('')}</tbody></table>`:''})()}
@@ -520,7 +531,7 @@ $('main').addEventListener('click',ev=>{const b=ev.target.closest('[data-a],[dat
  if(a==='eqmv'){const i=w.equipes.indexOf(e),j=i+ +b.dataset.d;if(j<0||j>=w.equipes.length)return;[w.equipes[i],w.equipes[j]]=[w.equipes[j],w.equipes[i]];return render()}
  if(a==='gmv'){const i=+b.dataset.g,j=i+ +b.dataset.d;if(j<0||j>=e.grupos.length)return;[e.grupos[i],e.grupos[j]]=[e.grupos[j],e.grupos[i]];render();const x=[...document.querySelectorAll(`[data-a=gmv][data-g="${j}"]`)].find(z=>z.offsetParent);x&&x.scrollIntoView({block:'center'});return}
  if(a==='prm')return printSheet([e]);
- if(a==='prq')return printQuadro();if(a==='mk')return $('mk').click();if(a==='pra')return $('pra').click();
+ if(a==='prq')return printQuadro();if(a==='mk')return $('mk').click();if(a==='und')return undo();if(a==='red')return redo();if(a==='dlw')return delWeek(b);if(a==='pra')return $('pra').click();
  if(a==='gd'){const g=e.grupos[+b.dataset.g];if(g.linhas.length&&!b.dataset.ok){b.dataset.ok=1;b.textContent='confirmar?';return}e.grupos.splice(+b.dataset.g,1)}
  else if(a==='ga'){const v=$('ng').value.trim();if(!v)return $('ng').focus();e.grupos.push({nome:v.toUpperCase(),linhas:[]})}
  else if(a==='rr')e.resp.splice(+b.dataset.i,1);
@@ -531,18 +542,20 @@ $('main').addEventListener('click',ev=>{const b=ev.target.closest('[data-a],[dat
 $('main').addEventListener('dblclick',ev=>{if(ev.target.closest('h2[data-a=ren]'))rename(curEq())});
 $('prev').onclick=()=>{const ks=Object.keys(ST.semanas).sort();ST.atual=ks[Math.max(0,ks.indexOf(ST.atual)-1)];render()};
 $('next').onclick=()=>{const ks=Object.keys(ST.semanas).sort();ST.atual=ks[Math.min(ks.length-1,ks.indexOf(ST.atual)+1)];render()};
-$('mk').onclick=()=>{if(!EDIT)return;const ks=Object.keys(ST.semanas).sort(),last=ks.at(-1),nx=addD(last,7);
+$('mk').onclick=()=>{if(!CAN)return;const ks=Object.keys(ST.semanas).sort(),last=ks.at(-1),nx=addD(last,7);
  if(ST.semanas[nx]){ST.atual=nx;return render()}
  const c=JSON.parse(JSON.stringify(ST.semanas[last]));let saiu=0;
  for(const e of c.equipes)for(const g of e.grupos)g.linhas=g.linhas.map(l=>{if(l.pid&&P[l.pid].d&&P[l.pid].d<=nx){saiu++;return{vaga:P[l.pid].f}}return l});
  ST.semanas[nx]=c;ST.atual=nx;render();toast(`Semana de ${br(nx)} montada a partir da anterior.${saiu?` ${saiu} desligado(s) viraram vaga.`:''}`)};
+$('und').onclick=undo;$('red').onclick=redo;$('dlw').onclick=ev=>delWeek(ev.currentTarget);
+addEventListener('keydown',ev=>{if(!(ev.ctrlKey||ev.metaKey)||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;const k=ev.key.toLowerCase();if(k==='z'&&!ev.shiftKey){ev.preventDefault();undo()}else if(k==='y'||(k==='z'&&ev.shiftKey)){ev.preventDefault();redo()}});
 $('pr').onclick=()=>{const e=W().equipes.find(x=>x.id===ST.tab);if(e)printSheet([e])};
 $('pra').onclick=()=>printSheet(W().equipes);
 let lastM=mob();addEventListener('resize',()=>{if(mob()!==lastM){lastM=mob();render()}else{fitAll();fitMob()}});
 $('acc').onclick=async ev=>{if(EDIT&&window.SITE_LOGOUT){ev.preventDefault();await window.SITE_LOGOUT();location.reload()}};
 render();
 (async()=>{db=await __site.use('db');const us=await __site.use('user');
- try{EDIT=!!(us&&await us.canEdit())&&!!(window.SITE_ACC&&(window.SITE_ACC.efetivo||window.SITE_ACC.admin))&&!window.SITE_ACC.trocar_senha}catch{EDIT=false}
+ try{CAN=EDIT=!!(us&&await us.canEdit())&&!!(window.SITE_ACC&&(window.SITE_ACC.efetivo||window.SITE_ACC.admin))&&!window.SITE_ACC.trocar_senha}catch{CAN=EDIT=false}
  if(!db){$('main').innerHTML='<div class="card"><p class="note">Não consegui abrir os dados.</p></div>';return}
  const ok={};const sub=(col,key,fn)=>db.collection(col).onSnapshot(sn=>{fn(sn);ok[key]=1;if(ok.P&&ok.D&&ok.C&&ok.E){buildP();syncWeeks();LOADED=true;mg2112();if(!document.querySelector('.pop')&&!(document.activeElement&&/INPUT|SELECT/.test(document.activeElement.tagName)))render()}},e=>toast('Erro ao ler os dados: '+(e.message||e.code)));
  sub('pessoas','P',sn=>{RAW.P={};for(const d of sn.docs)RAW.P[d.id]=d.data()});

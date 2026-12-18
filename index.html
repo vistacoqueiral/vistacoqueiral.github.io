@@ -566,7 +566,7 @@ function abRuns(p){if(_ab.has(p.id))return _ab.get(p.id);const out=[];_ab.set(p.
  close(null);return out}
 const abAuto=(p,iso)=>abRuns(p).some(r=>iso>=r.a&&(!r.b||iso<r.b));
 const abOn=p=>!saiu(p)&&!p.oculto&&abRuns(p).find(r=>!r.b);
-const isComp=iso=>(S.C.comp||[]).includes(iso);
+const isComp=iso=>(S.C.comp||[]).includes(iso),isRec=iso=>(S.C.recesso||[]).includes(iso);
 const toM=t=>t?+t.slice(0,2)*60+ +t.slice(3,5):null;
 const fmtH=m=>{m=Math.round(m);return Math.floor(m/60)+'h'+(m%60?pad(m%60):'')};
 const JOR=iso=>{const d=[null,'17:00','17:00','17:00','17:00','16:00',null];let j={fim:d,alm:60,tol:10,sab:50,...(S.C.jornada||{})};if(!j.fim)j.fim=d;
@@ -575,7 +575,7 @@ function mark(p,iso){const mk=S.D[iso]?.marcas||{};for(const x of p.pis||[])if(m
 function worked(p,iso){const m=mark(p,iso);if(!m||!m.s||m.s===m.h)return null;let w=toM(m.s)-toM(m.h);if(w<=0)return null;const J=JOR(iso);if(w>360)w-=J.alm;return w}
 const tolD=J=>+(J.tolD??20),tolI=J=>+(J.tolI??30),tolOf=(J,p)=>cat(p)==='I'?tolI(J):tolD(J);
 const pctU=J=>+(J.pu??65),pctF=J=>+(J.pf??(+J.sab===100?100:67));
-function he(p,iso){const w=worked(p,iso);if(w==null)return null;const J=JOR(iso),h=hol(iso),wd=dow(iso),f=h?null:J.fim[wd],m=mark(p,iso);const ex=f?toM(m.s)-toM(f):w;return{w,ex:ex>tolOf(J,p)?ex:0,pct:h?100:wd===0||wd===6?pctF(J):pctU(J),fds:!!h||wd===0||wd===6}}
+function he(p,iso){const w=worked(p,iso);if(w==null)return null;const J=JOR(iso),h=hol(iso)&&!isRec(iso),wd=dow(iso),f=h?null:J.fim[wd],m=mark(p,iso);const ex=f?toM(m.s)-toM(f):w;return{w,ex:ex>tolOf(J,p)?ex:0,pct:h?100:wd===0||wd===6?pctF(J):pctU(J),fds:!!h||wd===0||wd===6}}
 // valor da hora (planilha do RH do mês; só aparece para quem entrou com login)
 function salH(p,iso){const m=iso.slice(0,7),ks=Object.keys(S.SAL).sort();let v=null;for(const k of ks){const x=(S.SAL[k].v||{})[p.id];if(x==null)continue;if(k<=m||v==null)v=+x;if(k>=m)break}return v}
 const temSal=()=>Object.keys(S.SAL).length>0;
@@ -733,7 +733,7 @@ function renderRank(){const q=norm($('rq').value),l=(S.rank||[]).filter(x=>!q||n
  $('rank').innerHTML=l.map((x,i)=>`<div class="rr"><div><b class="n">${i+1}. ${esc(x.p.nm)}</b><small>${esc(x.p.fn)}${x.p.enc?' · '+esc(x.p.enc):''}</small></div><span class="tr"><i style="width:${x.f/mf*100}%"></i></span><span class="v">${x.f} ${x.f===1?'falta':'faltas'}<small><br>em ${x.t} dias</small></span></div>`).join('')||'<p class="note">Ninguém encontrado.</p>'}
 function renderHd(byd,rep){const ds=[...new Set([...Object.keys(byd),...rep.filter(d=>dow(d)===0||dow(d)===6||hol(d))])].sort();
  $('hd-n').textContent=S.edit?'Dia de compensação: troque para "Compensação" e ele não conta.':'Dias de compensação não contam.';
- $('he-d').innerHTML=ds.map(d=>{const g=byd[d]||{t:0,n:0},c=isComp(d),h=hol(d),w=dow(d),tp=h?'feriado':w===0?'domingo':w===6?'sábado':'dia útil';
+ $('he-d').innerHTML=ds.map(d=>{const g=byd[d]||{t:0,n:0},c=isComp(d),h=hol(d),w=dow(d),tp=h?(isRec(d)?'recesso':'feriado'):w===0?'domingo':w===6?'sábado':'dia útil';
   return`<div class="row"><div class="grow"><b>${WD[w].toLowerCase()} ${br(d)}</b> <small>· ${tp}</small><br><small>${c?'compensação':g.n?fmtH(g.t)+' · '+g.n+' '+(g.n>1?'pessoas':'pessoa')+(S.heMoney&&g.v?' · '+fmtR(g.v):''):'sem horário de saída no ponto ainda (relatório da manhã)'}</small></div>${S.edit?`<select class="inp dsel" data-comp="${d}" aria-label="Tipo do dia ${br(d)}"><option value=""${c?'':' selected'}>Hora extra</option><option value="1"${c?' selected':''}>Compensação</option></select>`:`${c?'<span class="tag">COMPENSAÇÃO</span>':''}`}</div>`}).join('')||'<p class="note">Nenhum dia com hora extra.</p>'}
 function renderHe(){const q=norm($('hq').value),l=(S.her||[]).filter(x=>!q||norm(x.p.nome+' '+x.p.funcao).includes(q)),mx=Math.max(1,...(S.her||[]).map(x=>x.t));
  $('he-r').innerHTML=l.map((x,i)=>`<div class="rr"><div><b class="n">${i+1}. ${esc(x.p.nm)}</b><small>${esc(x.p.fn)} · ${x.dias} ${x.dias>1?'dias':'dia'}${x.m100?' · '+fmtH(x.m100)+' no fim de semana':''}</small></div><span class="tr"><i class="h" style="width:${x.t/mx*100}%"></i></span><span class="v">${fmtH(x.t)}${S.heMoney?`<small><br>${x.ss&&!x.v?'sem valor':fmtR(x.v)}</small>`:''}</span></div>`).join('')||'<p class="note">Ninguém encontrado.</p>'}
@@ -795,7 +795,11 @@ function fixBase(){if(!S.edit||!db||!S.ok.C||S.C.fix1609)return;S.C.fix1609=true
  if((b.fim||[]).includes('16:24'))n.jornada=BASE1712;
  n.jornadas=(S.C.jornadas||[]).map(x=>x.desde===SEED1612.desde&&(x.fim||[]).includes('16:24')?{...x,fim:SEED1612.fim}:x);
  save('config/geral',n).catch(()=>{S.C.fix1609=false})}
-function seedJor(){fixBase();if(!S.edit||!db||!S.ok.C||S.C.seed1624)return;const cur=(S.C.jornadas||[]).find(x=>x.desde===SEED1612.desde);if(cur&&!(cur.fim||[]).some(t=>t==='15:45'||t==='16:45')){return}S.C.seed1624=true;const l=(S.C.jornadas||[]).filter(x=>x.desde!==SEED1612.desde);l.push(SEED1612);save('config/geral',{...S.C,jornadas:l,seed1612:true,seed1624:true}).catch(()=>{S.C.seed1624=false})}
+// 18/12 (David): recesso de 24/12/2026 a 03/01/2027 = feriado "Recesso" (não conta falta); hora extra segue a regra normal da semana (seg-sex depois da jornada, sáb/dom 100%); 25/12 e 01/01 continuam feriados normais
+function seedRec(){if(!S.edit||!db||!S.ok.C||S.C.rec2412)return;S.C.rec2412=true;const f={...(S.C.feriados||{})},c=new Set(S.C.recesso||[]);
+ for(let d=new Date('2026-12-24T12:00:00Z');d<=new Date('2027-01-03T12:00:00Z');d.setUTCDate(d.getUTCDate()+1)){const i=d.toISOString().slice(0,10);if(i==='2026-12-25'||i==='2027-01-01')continue;f[i]=f[i]||'Recesso';c.add(i)}
+ save('config/geral',{...S.C,feriados:f,recesso:[...c].sort(),rec2412:true}).catch(()=>{S.C.rec2412=false})}
+function seedJor(){if(S.C&&S.C.fix1609)seedRec();fixBase();if(!S.edit||!db||!S.ok.C||S.C.seed1624)return;const cur=(S.C.jornadas||[]).find(x=>x.desde===SEED1612.desde);if(cur&&!(cur.fim||[]).some(t=>t==='15:45'||t==='16:45')){return}S.C.seed1624=true;const l=(S.C.jornadas||[]).filter(x=>x.desde!==SEED1612.desde);l.push(SEED1612);save('config/geral',{...S.C,jornadas:l,seed1612:true,seed1624:true}).catch(()=>{S.C.seed1624=false})}
 function renderJor(){if(!$('jdesde').value)$('jdesde').value=today;const J=JOR(today),ps=[...(S.C.jornadas||[])].sort((a,b)=>a.desde.localeCompare(b.desde));
  $('jorl').innerHTML=ps.length?'<p class="note" style="margin:10px 0 6px">Jornadas por período (a mais recente vale a partir da data):</p>'+ps.map(x=>`<div class="row"><div class="grow"><b>A partir de ${br(x.desde)}/${x.desde.slice(0,4)}</b><br><small>${[1,2,3,4,5,6,0].map(i=>WD[i].toLowerCase()+' '+(x.fim[i]||'folga')).join(' · ')} · hora extra +${pctU(x)}% dia útil, +${pctF(x)}% sáb. e dom., +100% feriado</small></div><button class="btn ghost" data-jdel="${x.desde}">Remover</button></div>`).join(''):'';
  $('jor').innerHTML=[1,2,3,4,5,6,0].map(i=>`<label style="display:grid;gap:4px;font-size:14px;color:var(--mut)">${WD[i].toLowerCase()}<input class="inp" type="time" data-jd="${i}" value="${J.fim[i]||''}" style="width:120px"></label>`).join('')+

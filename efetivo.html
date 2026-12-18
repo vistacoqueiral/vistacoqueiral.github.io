@@ -288,6 +288,15 @@ let ST={semanas:{},atual:null,tab:'resumo',meq:null};
 function syncWeeks(){const ws={};for(const[k,v]of Object.entries(RAW.E))if(/^\d{4}-\d{2}-\d{2}$/.test(k))ws[k]=JSON.parse(JSON.stringify(v));
  for(const k of Object.keys(pending))ws[k]=ST.semanas[k];ST.semanas=ws;const ks=Object.keys(ws).sort();
  if(!ST.atual||!ws[ST.atual]){const hoje=WK(isoOf(new Date()));ST.atual=ws[hoje]?hoje:(ks.filter(k=>k<=hoje).pop()||ks[0]||null)}}
+// 18/12 (pedido de David): semana 21/12 = semana 14/12, menos as equipes já marcadas "- OK" na 21/12, que ficam como estão. Roda 1 vez, com cópia de segurança em efetivo/bkp-2026-12-21.
+let mgRun=false;async function mg2112(){const A=RAW.E['2026-12-14'],B=RAW.E['2026-12-21'],nx='2026-12-21';if(mgRun||!EDIT||!db||!A||!B||B.mg1412||RAW.E['bkp-2026-12-21'])return;mgRun=true;
+ const ok=B.equipes.filter(e=>/-\s*OK\s*$/i.test(e.nome)),okp=new Set(ok.flatMap(e=>e.grupos.flatMap(g=>g.linhas.map(l=>l.pid).filter(Boolean)))),base=n=>n.replace(/\s*-\s*OK\s*$/i,'').trim();
+ const c=JSON.parse(JSON.stringify(A)),used=new Set();let saiu=0;
+ c.equipes=c.equipes.map(e=>{const o=ok.find(x=>base(x.nome)===e.nome);if(o){used.add(o);return JSON.parse(JSON.stringify(o))}
+  for(const g of e.grupos)g.linhas=g.linhas.filter(l=>!(l.pid&&okp.has(l.pid))).map(l=>{if(l.pid&&P[l.pid]&&P[l.pid].d&&P[l.pid].d<=nx){saiu++;return{vaga:P[l.pid].f}}return l});return e});
+ for(const o of ok)if(!used.has(o))c.equipes.push(JSON.parse(JSON.stringify(o)));
+ delete c.fora;c.mg1412=true;
+ try{await db.doc('efetivo/bkp-2026-12-21').set(JSON.parse(JSON.stringify(B)));await db.doc('efetivo/'+nx).set(c);toast('Semana de 21/12 montada a partir da semana de 14/12 (equipes "OK" mantidas).'+(saiu?' '+saiu+' desligado(s) viraram vaga.':''))}catch(e){mgRun=false;toast('Não consegui montar a semana de 21/12: '+(e.message||e.code))}}
 const pending={};let saveT=null;
 function save(){if(!EDIT||!ST.atual||!W())return;if(JSON.stringify(W())===JSON.stringify(RAW.E[ST.atual]))return;$('svd').textContent='Salvando…';pending[ST.atual]=1;clearTimeout(saveT);saveT=setTimeout(flush,700)}
 async function flush(){for(const k of Object.keys(pending)){const w=ST.semanas[k];delete pending[k];try{await db.doc('efetivo/'+k).set(w);$('svd').textContent='Salvo'}catch(e){pending[k]=1;toast('Não consegui salvar: '+(e.message||e.code))}}}
@@ -533,7 +542,7 @@ render();
 (async()=>{db=await __site.use('db');const us=await __site.use('user');
  try{EDIT=!!(us&&await us.canEdit())&&!!(window.SITE_ACC&&(window.SITE_ACC.efetivo||window.SITE_ACC.admin))&&!window.SITE_ACC.trocar_senha}catch{EDIT=false}
  if(!db){$('main').innerHTML='<div class="card"><p class="note">Não consegui abrir os dados.</p></div>';return}
- const ok={};const sub=(col,key,fn)=>db.collection(col).onSnapshot(sn=>{fn(sn);ok[key]=1;if(ok.P&&ok.D&&ok.C&&ok.E){buildP();syncWeeks();LOADED=true;if(!document.querySelector('.pop')&&!(document.activeElement&&/INPUT|SELECT/.test(document.activeElement.tagName)))render()}},e=>toast('Erro ao ler os dados: '+(e.message||e.code)));
+ const ok={};const sub=(col,key,fn)=>db.collection(col).onSnapshot(sn=>{fn(sn);ok[key]=1;if(ok.P&&ok.D&&ok.C&&ok.E){buildP();syncWeeks();LOADED=true;mg2112();if(!document.querySelector('.pop')&&!(document.activeElement&&/INPUT|SELECT/.test(document.activeElement.tagName)))render()}},e=>toast('Erro ao ler os dados: '+(e.message||e.code)));
  sub('pessoas','P',sn=>{RAW.P={};for(const d of sn.docs)RAW.P[d.id]=d.data()});
  sub('dias','D',sn=>{RAW.D={};for(const d of sn.docs)RAW.D[d.id]=d.data()});
  sub('config','C',sn=>{const g=sn.docs.find(d=>d.id==='geral');RAW.C=g?g.data():{}});

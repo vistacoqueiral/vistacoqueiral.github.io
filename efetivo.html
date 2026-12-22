@@ -273,7 +273,7 @@ function sitOn(p,d){const s=p.s;if(!(s&&SIT[s.tipo]&&s.tipo!=='aviso'&&(!s.desde
 // mesma regra da página de presença: P presente, F falta, D desligado, FER feriado, FE/AT/AF/AB situação
 function st(p,d){const r=RAW.D[d];const man=r&&r.manual&&r.manual[p.id];if(man)return man;const h=hol(d);
  if(!r){if(!h||(p.d&&d>p.d))return'';return'FER'}
- if(p.d&&d>p.d)return'D';if(p.a&&d<p.a)return'';if((p.pis||[]).some(x=>(r.marcas||{})[x]))return'P';if(new Date(d+'T12:00:00Z').getUTCDay()===0)return h?'FER':'';const si=sitOn(p,d);if(si)return h&&si.tipo==='abandono'?'FER':SIT[si.tipo][0];if(/ESTAGI/i.test(p.f||''))return'';if(!h&&abAuto(p,d))return'AB';return h?'FER':'F'}
+ if(p.d&&d>p.d)return'D';if(p.a&&d<p.a)return'';if((p.pis||[]).some(x=>(r.marcas||{})[x]))return'P';{const wd=new Date(d+'T12:00:00Z').getUTCDay();if((wd===0||wd===6)&&!(RAW.C.comp||[]).includes(d))return h?'FER':''}const si=sitOn(p,d);if(si)return h&&si.tipo==='abandono'?'FER':SIT[si.tipo][0];if(/ESTAGI/i.test(p.f||''))return'';if(!h&&abAuto(p,d))return'AB';return h?'FER':'F'}
 // abandono automático (mesma regra da folha): 5 dias úteis seguidos de falta
 const ABN=5;let _ab=new Map(),_abK='';
 function abRuns(p){const k=Object.keys(RAW.D).length+'|'+Object.keys(P).length;if(k!==_abK){_ab=new Map();_abK=k}if(_ab.has(p.id))return _ab.get(p.id);const out=[];_ab.set(p.id,out);if(/ESTAGI/i.test(p.f||''))return out;
@@ -494,7 +494,7 @@ function openNote(btn){closePop();const gi=+btn.dataset.g,li=+btn.dataset.l,d=bt
  document.body.append(pop);place(btn);const ta=pop.querySelector('textarea');
  if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);pop.querySelector('select').onchange=ev=>{if(ev.target.value){ta.value=(ta.value.trim()?ta.value.trim()+' · ':'')+'Foi para '+ev.target.value;ev.target.value='';ta.focus()}};ta.onkeydown=ev=>{if(ev.key==='Enter'&&(ev.ctrlKey||ev.metaKey))pop.querySelector('[data-n=ok]').click();if(ev.key==='Escape')closePop()}}
  pop.onclick=ev=>{const b=ev.target.closest('button[data-n]');if(!b)return;const n=b.dataset.n;if(n==='x')return closePop();
-  const v=n==='del'?'':ta.value.trim();if(nm){if(v)l.nota=v;else delete l.nota}else{l.obs=l.obs||{};if(v)l.obs[d]=v;else delete l.obs[d];if(!Object.keys(l.obs).length)delete l.obs}toast(v?'Observação salva.':'Observação apagada.');closePop();render()}}
+  const v=n==='del'?'':ta.value.trim();if(nm){if(v)l.nota=v;else delete l.nota;let np=0;for(const k of Object.keys(ST.semanas).filter(k=>k>ST.atual&&!LOCK(k)))for(const e2 of ST.semanas[k].equipes||[])for(const g2 of e2.grupos)for(const l2 of g2.linhas)if(l2.pid===l.pid&&(!l2.nota||l2.nota===o)){if(v)l2.nota=v;else delete l2.nota;pending[k]=1;np++}if(np){clearTimeout(saveT);saveT=setTimeout(flush,700)}}else{l.obs=l.obs||{};if(v)l.obs[d]=v;else delete l.obs[d];if(!Object.keys(l.obs).length)delete l.obs}toast(v?'Observação salva.':'Observação apagada.');closePop();render()}}
 let pop=null;function closePop(){pop?.remove();document.querySelector('.shade')?.remove();pop=null}
 function openMenu(btn){closePop();const gi=+btn.dataset.g,li=+btn.dataset.l;const sh=document.createElement('div');sh.className='shade';sh.onclick=closePop;document.body.append(sh);
  pop=document.createElement('div');pop.className='pop';pop.innerHTML=lineMenu(gi,li);document.body.append(pop);addSearch();

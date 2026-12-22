@@ -552,7 +552,9 @@ function hol(iso){const c=(S.C.feriados||{})[iso];if(c)return c;const a=autoHol(
  return(a[2]?(S.C.feriadosOn||[]).includes(iso):!(S.C.feriadosOff||[]).includes(iso))?a[1]:''}
 function status(p,iso){const d=S.D[iso];const m=d&&d.manual&&d.manual[p.id];if(m)return m;const h=hol(iso);if(!d){if(!h||(fim(p)&&iso>fim(p)))return'';return'FER'}
  if(fim(p)&&iso>fim(p))return!p.dem&&transf(p)?'TR':'D';if(p.adm&&iso<p.adm)return'';if(d&&(p.pis||[]).some(x=>(d.marcas||{})[x]))return'P';
- const s=sitOn(p,iso);if(s&&SIT[s.tipo].c)return h&&s.tipo==='abandono'?'FER':SIT[s.tipo].c;if(semPonto(p))return'';if(!h&&abAuto(p,iso))return'AB';return h?'FER':'F'}
+ const s=sitOn(p,iso);if(s&&SIT[s.tipo].c)return h&&s.tipo==='abandono'?'FER':SIT[s.tipo].c;if(semPonto(p))return'';if(folga(iso))return h?'FER':'';if(!h&&abAuto(p,iso))return'AB';return h?'FER':'F'}
+// sábado/domingo sem compensação = folga: não conta falta, quem trabalhou só ganha HE (David 22/12)
+const folga=iso=>{const w=dow(iso);return(w===0||w===6)&&!isComp(iso)};
 const sn=n=>{const w=String(n||'').split(/\s+/);return w.length>2&&/^(d[aeo]s?|e)$/i.test(w[1])?w.slice(0,3).join(' '):w.slice(0,2).join(' ')};
 const semPonto=p=>/ESTAGI/i.test(p.funcao||p.fn||'');
 // abandono automático (David 16/12): 5 dias úteis seguidos de falta = abandono
@@ -741,7 +743,7 @@ function tables(list,ed){const ds=monthDays(S.month);const a=ed?'':$('area').val
  return['D','I'].filter(x=>!a||x===a).map(x=>{const ps=list.filter(p=>cat(p)===x&&inMonth(p,ds));return`<h3 class="sec">Mão de obra ${AREA[x].toLowerCase()} (${ps.length})</h3><div class="scroll${ed?' ed':' dtab'}">${grid(ps,ds,ed)}</div>${ed?'':mlist(ps,ds)}`}).join('')}
 function mlist(ps,ds){const wk=ds.map(d=>dow(d));
  const head=`<div class="mday">${ds.map((d,i)=>`<i class="${wk[i]===0?'s':''}">${(+d.slice(8))%5===1||i===ds.length-1?+d.slice(8):''}</i>`).join('')}</div>`;
- return`<div class="mtab"><div class="mleg">${[['P','presente'],['F','falta'],['FE','férias'],['AT','atestado'],['AF','afastado'],['AB','abandono'],['FER','feriado'],['TR','transferido'],['D','desligado']].map(([c,t])=>`<span><i class="${c}"></i>${t}</span>`).join('')}</div>${head}<div class="mrows">${ps.map(p=>{let P=0,F=0;const cells=ds.map((d,i)=>{const st=status(p,d);if(st==='P')P++;if(isF(st))F++;return`<i class="${cls(st)||(wk[i]===0?'s':'')}" data-tip="${esc(WD[wk[i]]+' '+br(d)+': '+(CODES[st]||(st==='FER'?'feriado':st==='D'?'desligado':st||'sem relatório')))}"></i>`}).join('');
+ return`<div class="mtab"><div class="mleg">${[['P','presente'],['F','falta'],['FE','férias'],['AT','atestado'],['AF','afastado'],['AB','abandono'],['FER','feriado'],['TR','transferido'],['D','desligado']].map(([c,t])=>`<span><i class="${c}"></i>${t}</span>`).join('')}</div>${head}<div class="mrows">${ps.map(p=>{let P=0,F=0;const cells=ds.map((d,i)=>{const st=status(p,d);if(st==='P')P++;if(isF(st))F++;return`<i class="${cls(st)||(wk[i]===0?'s':'')}" data-tip="${esc(WD[wk[i]]+' '+br(d)+': '+(CODES[st]||(st==='FER'?'feriado':st==='D'?'desligado':st||(S.D[d]&&folga(d)?'folga (sem compensação)':'sem relatório'))))}"></i>`}).join('');
   return`<div class="mr" data-q="${esc(lqOf(p))}"><div class="mh"><div class="mn"><b>${esc(p.nm)}</b>${sitTag(p)}<small>${esc(p.fn)}</small></div><div class="mt"><span class="P">${P} P</span><span class="F">${F} F</span><b>${P+F?Math.round(P/(P+F)*100)+'%':'–'}</b></div></div><div class="mstrip">${cells}</div></div>`}).join('')||'<p class="note">Ninguém aqui.</p>'}</div></div>`}
 function grid(ps,ds,ed){let h='<table><thead><tr><th class="n">Nome</th>'+ds.map(d=>{const h=hol(d);return`<th class="${h?'hol':dow(d)===0?'sun':''}"${h?` data-tip="${esc('Feriado: '+h)}"`:''}>${d.slice(8)}<br>${WD[dow(d)]}</th>`}).join('')+'<th>P</th><th>F</th><th>%</th></tr></thead><tbody>';
  const cP=ds.map(()=>0),cF=ds.map(()=>0);
